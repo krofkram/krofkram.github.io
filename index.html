@@ -1285,25 +1285,76 @@ contract KFKToken {
 
   function renderTxQueue() {
     const tbody = document.getElementById("txQueueRows");
-    tbody.innerHTML = "";
+    tbody.replaceChildren();
     if (!state.txQueue.length) {
-      tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">Nessuna transazione in coda.</td></tr>`;
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 6;
+      cell.style.color = "var(--muted)";
+      cell.textContent = "Nessuna transazione in coda.";
+      row.appendChild(cell);
+      tbody.appendChild(row);
       return;
     }
-    state.txQueue.forEach((tx, i) => {
+    state.txQueue.forEach((entry, i) => {
+      const tx = entry && typeof entry === "object" ? entry : {};
+      const displayValue = value => typeof value === "string" || typeof value === "number" ? String(value) : "";
       const tr = document.createElement("tr");
-      const hashLink = tx.txHash ? `<a href="https://basescan.org/tx/${tx.txHash}" target="_blank" rel="noopener">BaseScan ↗</a>` : "";
-      tr.innerHTML = `
-        <td style="font-size:0.78rem;color:var(--muted);">${tx.createdAt || ""}</td>
-        <td>${tx.label || "Trade / TX"}</td>
-        <td class="mono">${shortAddr(tx.to)}</td>
-        <td class="mono">${tx.valueEth}</td>
-        <td><span class="pill ${tx.status}">${tx.status}</span> ${hashLink}</td>
-        <td style="display:flex;gap:6px;">
-          ${tx.status === "pending" ? `<button class="ok" data-sign="${i}">Firma &amp; Trasmetti</button>` : ""}
-          <button class="sec" data-del="${i}">✕</button>
-        </td>
-      `;
+      const createdAt = document.createElement("td");
+      createdAt.style.fontSize = "0.78rem";
+      createdAt.style.color = "var(--muted)";
+      createdAt.textContent = displayValue(tx.createdAt);
+      tr.appendChild(createdAt);
+
+      const label = document.createElement("td");
+      label.textContent = displayValue(tx.label) || "Trade / TX";
+      tr.appendChild(label);
+
+      const to = document.createElement("td");
+      to.className = "mono";
+      to.textContent = shortAddr(displayValue(tx.to));
+      tr.appendChild(to);
+
+      const value = document.createElement("td");
+      value.className = "mono";
+      value.textContent = displayValue(tx.valueEth);
+      tr.appendChild(value);
+
+      const statusCell = document.createElement("td");
+      const status = displayValue(tx.status);
+      const statusPill = document.createElement("span");
+      statusPill.className = "pill";
+      if (["pending", "sent", "confirmed", "failed"].includes(status)) {
+        statusPill.classList.add(status);
+      }
+      statusPill.textContent = status;
+      statusCell.appendChild(statusPill);
+      if (typeof tx.txHash === "string" && /^0x[a-fA-F0-9]{64}$/.test(tx.txHash)) {
+        const hashLink = document.createElement("a");
+        hashLink.href = `https://basescan.org/tx/${tx.txHash}`;
+        hashLink.target = "_blank";
+        hashLink.rel = "noopener";
+        hashLink.textContent = "BaseScan ↗";
+        statusCell.append(" ", hashLink);
+      }
+      tr.appendChild(statusCell);
+
+      const actions = document.createElement("td");
+      actions.style.display = "flex";
+      actions.style.gap = "6px";
+      if (status === "pending") {
+        const signButton = document.createElement("button");
+        signButton.className = "ok";
+        signButton.dataset.sign = String(i);
+        signButton.textContent = "Firma & Trasmetti";
+        actions.appendChild(signButton);
+      }
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "sec";
+      deleteButton.dataset.del = String(i);
+      deleteButton.textContent = "✕";
+      actions.appendChild(deleteButton);
+      tr.appendChild(actions);
       tbody.appendChild(tr);
     });
     tbody.querySelectorAll("[data-sign]").forEach(b => b.addEventListener("click", async () => {
