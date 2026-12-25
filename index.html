@@ -286,6 +286,7 @@
       <p class="small-note" style="margin-top:0;">
         Inserisci <strong>solo indirizzi pubblici</strong> (mai seed o private key) per leggere i saldi e rintracciare eventuali vecchi accrediti su rete <strong>Waves</strong> o <strong>Spheroid Universe (SPH)</strong>.
       </p>
+      <p class="small-note">WAVES e gli asset EVM configurati sono leggibili on-chain. Il saldo TRIPLE non è verificabile finché non si conosce il suo Asset ID Waves; i crediti faucet inseriti a mano restano etichette locali e non sono token trasferibili verificati.</p>
       <div class="row">
         <div class="field" style="flex:2;">
           <label>Indirizzo pubblico Waves (inizia con 3P...)</label>
@@ -446,13 +447,13 @@
   <!-- TAB 4: AUTO-TRADING & CODA TX FIRMABILI -->
   <section class="panel" id="tab-trading">
     <div class="card">
-      <h2>Auto-Trading Multi-Coin (Criterio Minime Fee)</h2>
+      <h2>Segnali di Trading (esecuzione DEX non configurata)</h2>
+      <p class="notice">Questa app non dispone ancora di quotazioni DEX, router o strategia automatica verificata. I segnali non eseguono ordini e non garantiscono profitti. Usa Invio Diretto solo per trasferimenti nativi esplicitamente approvati nel wallet.</p>
       <div class="row">
         <div class="field">
           <label>Modalità</label>
           <select id="trMode">
-            <option value="real">Esecuzione Reale (Coda MetaMask)</option>
-            <option value="sim">Solo Simulazione (Segnali)</option>
+            <option value="signals">Solo segnali informativi (nessun ordine)</option>
           </select>
         </div>
         <div class="field">
@@ -463,9 +464,8 @@
           </select>
         </div>
         <div class="field"><label>Cap per ordine (ETH)</label><input id="trCapEth" type="number" step="0.0001" value="0.001" /></div>
-        <div class="field"><label>Destinatario / Router (0x...)</label><input id="trTarget" class="mono" value="0x1030A11B28Ecf556E80D6A9426B75AF7348297c1" /></div>
-        <button class="ok" id="btnGenTxSignal">Genera TX di Trading</button>
-        <button class="sec" id="btnToggleAuto">Avvia Monitoraggio</button>
+        <button class="ok" id="btnGenTxSignal">Mostra segnale (non invia)</button>
+        <button class="sec" id="btnToggleAuto" disabled title="Il motore di segnali non è configurato">Monitoraggio non configurato</button>
       </div>
     </div>
 
@@ -528,20 +528,31 @@
         <button class="sec" data-kfk-bm="https://app.uniswap.org">Uniswap</button>
         <button class="sec" data-kfk-bm="https://remix.ethereum.org">Remix IDE (KFK)</button>
       </div>
-      <iframe id="kfkBrowserFrame" class="kfk-browser-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+      <iframe id="kfkBrowserFrame" class="kfk-browser-frame" sandbox="allow-scripts allow-forms allow-popups"></iframe>
     </div>
   </section>
 
   <!-- TAB 6: INVIO & BRIDGE -->
   <section class="panel" id="tab-send">
     <div class="card">
-      <h2>Invio Diretto ETH (Base Mainnet)</h2>
+      <h2>Invio diretto di asset nativo (EVM)</h2>
       <div class="row">
+        <div class="field">
+          <label for="sendNetwork">Rete di invio</label>
+          <select id="sendNetwork">
+            <option value="Base">Base Mainnet</option>
+            <option value="Ethereum">Ethereum Mainnet</option>
+            <option value="Arbitrum">Arbitrum One</option>
+            <option value="BSC">BNB Smart Chain</option>
+            <option value="Polygon">Polygon PoS</option>
+          </select>
+        </div>
         <div class="field" style="flex:2;"><label>Indirizzo Destinatario (0x...)</label><input id="sendTo" class="mono" value="0x1030A11B28Ecf556E80D6A9426B75AF7348297c1" /></div>
-        <div class="field"><label>Importo (ETH decimale)</label><input id="sendAmount" type="number" step="0.0001" value="0.0004" /></div>
-        <button id="btnAddSendToQueue">Aggiungi alla Coda TX</button>
+        <div class="field"><label id="sendAmountLabel">Importo (ETH)</label><input id="sendAmount" type="number" min="0" step="any" value="0.0004" /></div>
+        <button id="btnAddSendToQueue">Prepara trasferimento</button>
         <button class="ok" id="btnSendNow">Firma &amp; Invia (MetaMask)</button>
       </div>
+      <p class="small-note">Questa schermata invia asset nativi EVM. Per inviare token ERC-20 usa la scheda Invia nel pannello del token. Verifica rete, contratto, indirizzo, importo e gas nel wallet prima di approvare. Swap e bridge non sono abilitati.</p>
     </div>
   </section>
 
@@ -613,25 +624,26 @@
     </div>
 
     <div id="exPanel-trade">
+      <p class="notice">Gli ordini DEX, leva, stop-loss e take-profit non sono collegati a un motore on-chain e non inviano operazioni reali. Non usare questa schermata come ordine: l'integrazione è disabilitata finché non sono configurati quotazioni, router e controlli di rischio.</p>
       <div class="row">
         <div class="field">
           <label>Azione</label>
-          <select id="exOrderSide"><option value="BUY">Compra / Long</option><option value="SELL">Vendi / Short</option></select>
+          <select id="exOrderSide" disabled><option value="BUY">Non disponibile</option></select>
         </div>
-        <div class="field"><label>Importo</label><input id="exOrderAmt" type="number" step="0.0001" value="0.001" /></div>
-        <div class="field"><label>Leva (simulata)</label>
-          <select id="exLeverage"><option value="1">1x (Spot)</option><option value="2">2x</option><option value="5">5x</option><option value="10">10x</option></select>
+        <div class="field"><label>Importo</label><input id="exOrderAmt" type="number" step="0.0001" value="0.001" disabled /></div>
+        <div class="field"><label>Leva</label>
+          <select id="exLeverage" disabled><option value="1">Non disponibile</option></select>
         </div>
-        <div class="field"><label>Stop-Loss / Soglia</label><input id="exStopLoss" placeholder="es. -2%" /></div>
-        <div class="field"><label>Take-Profit</label><input id="exTakeProfit" placeholder="es. +5%" /></div>
-        <button class="ok" id="btnExQueueOrder">Metti in Coda TX / Ordine</button>
+        <div class="field"><label>Stop-Loss / Soglia</label><input id="exStopLoss" placeholder="Richiede motore ordini" disabled /></div>
+        <div class="field"><label>Take-Profit</label><input id="exTakeProfit" placeholder="Richiede motore ordini" disabled /></div>
+        <button class="sec" id="btnExQueueOrder" disabled>Ordini DEX non configurati</button>
       </div>
     </div>
 
     <div id="exPanel-credit" style="display:none;">
       <p class="small-note">Aggiorna il <strong>credito locale</strong> associato a questa coin (utile per tracciare saldi esterni, faucet o vecchi account Spheroid Universe).</p>
       <div class="row">
-        <div class="field"><label>Importo credito da aggiungere</label><input id="exCreditAdd" type="number" step="0.0001" value="10" /></div>
+        <div class="field"><label>Importo credito locale (non saldo verificato)</label><input id="exCreditAdd" type="number" step="0.0001" value="10" /></div>
         <button class="ok" id="btnExAddCredit">Aggiungi Credito</button>
         <button class="danger" id="btnExResetCredit">Azzera Credito</button>
       </div>
@@ -640,8 +652,8 @@
     <div id="exPanel-send" style="display:none;">
       <div class="row">
         <div class="field" style="flex:2;"><label>Destinatario</label><input id="exSendTo" class="mono" placeholder="0x... oppure 3P..." /></div>
-        <div class="field"><label>Importo</label><input id="exSendAmt" type="number" step="0.0001" value="0.0005" /></div>
-        <button class="ok" id="btnExSendQueue">Prepara Invio in Coda TX</button>
+        <div class="field"><label id="exSendAmountLabel">Importo</label><input id="exSendAmt" type="number" min="0" step="any" value="0.0005" /></div>
+        <button class="ok" id="btnExSendQueue">Imposta invio diretto</button>
       </div>
     </div>
 
@@ -658,7 +670,6 @@
 <script>
 (() => {
   const PRIMARY_WALLET = "0x1030A11B28Ecf556E80D6A9426B75AF7348297c1";
-  const BASE_CHAIN_ID = 8453;
   const RPC_MAP = {
     Base: "https://mainnet.base.org",
     Ethereum: "https://cloudflare-eth.com",
@@ -666,6 +677,13 @@
     Arbitrum: "https://arb1.arbitrum.io/rpc",
     Optimism: "https://mainnet.optimism.io",
     BSC: "https://bsc-dataseed.binance.org"
+  };
+  const EVM_NETWORKS = {
+    Base: { chainId: 8453, hexChainId: "0x2105", native: "ETH", explorer: "https://basescan.org/tx/" },
+    Ethereum: { chainId: 1, hexChainId: "0x1", native: "ETH", explorer: "https://etherscan.io/tx/" },
+    Arbitrum: { chainId: 42161, hexChainId: "0xa4b1", native: "ETH", explorer: "https://arbiscan.io/tx/" },
+    BSC: { chainId: 56, hexChainId: "0x38", native: "BNB", explorer: "https://bscscan.com/tx/" },
+    Polygon: { chainId: 137, hexChainId: "0x89", native: "POL", explorer: "https://polygonscan.com/tx/" }
   };
   const FEE_LABEL = {
     Base: "Molto bassa (~$0.01)",
@@ -816,11 +834,16 @@ contract KFKToken {
     { symbol: "cbETH", name: "Coinbase Wrapped Staked ETH", chain: "Base", address: "0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22", decimals: 18 },
     { symbol: "DAI", name: "Dai Stablecoin", chain: "Base", address: "0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb", decimals: 18 },
     { symbol: "ETH", name: "Ether (L1)", chain: "Ethereum", address: "native", decimals: 18 },
+    { symbol: "USDC", name: "USD Coin", chain: "Ethereum", address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", decimals: 6 },
     { symbol: "SPH", name: "Spheroid Universe", chain: "Ethereum", address: "0x3833dda0aeb6947b98ce454d89366cba8cc55528", decimals: 18 },
+    { symbol: "ETH", name: "Ether (Arbitrum)", chain: "Arbitrum", address: "native", decimals: 18 },
+    { symbol: "USDC", name: "USD Coin (Arbitrum)", chain: "Arbitrum", address: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", decimals: 6 },
     { symbol: "WAVES", name: "Waves Coin", chain: "Waves", address: "native", decimals: 8 },
-    { symbol: "TRIPLE", name: "Triple Faucet (Waves ecosystem)", chain: "Waves", address: "custom-faucet", decimals: 8 },
-    { symbol: "MATIC", name: "Polygon", chain: "Polygon", address: "native", decimals: 18 },
-    { symbol: "BNB", name: "BNB Smart Chain", chain: "BSC", address: "native", decimals: 18 }
+    { symbol: "TRIPLE", name: "Triple Faucet (asset ID da verificare)", chain: "Waves", address: "custom-faucet", decimals: 8 },
+    { symbol: "POL", name: "Polygon PoS", chain: "Polygon", address: "native", decimals: 18 },
+    { symbol: "USDC", name: "USD Coin (Polygon)", chain: "Polygon", address: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", decimals: 6 },
+    { symbol: "BNB", name: "BNB Smart Chain", chain: "BSC", address: "native", decimals: 18 },
+    { symbol: "USDC", name: "USD Coin (BNB Chain)", chain: "BSC", address: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", decimals: 18 }
   ];
 
   const isAndroid = /Android/i.test(navigator.userAgent);
@@ -886,6 +909,11 @@ contract KFKToken {
 
   function tokKey(t) { return `${t.chain}:${t.symbol}:${t.address}`; }
   function shortAddr(a) { return a && a.length > 12 ? a.slice(0, 6) + "…" + a.slice(-4) : (a || ""); }
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
   function log(msg) {
     const el = document.getElementById("trLog");
     el.textContent = `[${new Date().toLocaleTimeString("it-IT")}] ${msg}\n` + el.textContent;
@@ -898,9 +926,18 @@ contract KFKToken {
     const el = document.getElementById("consLog");
     el.textContent = `[${new Date().toLocaleTimeString("it-IT")}] ${msg}\n` + el.textContent;
   }
-  function getActiveWallet() { return connectedAccount || state.wallet || PRIMARY_WALLET; }
+  function getActiveWallet() {
+    return connectedAccount || (/^0x[a-fA-F0-9]{40}$/.test(state.wallet || "") ? state.wallet : PRIMARY_WALLET);
+  }
   function getAllTokens() {
-    const list = [...DEFAULT_TOKENS, ...state.customTokens];
+    const validCustomTokens = (Array.isArray(state.customTokens) ? state.customTokens : []).filter(tok =>
+      tok && typeof tok.symbol === "string" && /^[A-Za-z0-9]{1,12}$/.test(tok.symbol)
+      && typeof tok.address === "string"
+      && (tok.chain === "Waves" ? /^[1-9A-HJ-NP-Za-km-z]{20,50}$/.test(tok.address) : /^0x[a-fA-F0-9]{40}$/.test(tok.address))
+      && Number.isInteger(Number(tok.decimals)) && Number(tok.decimals) >= 0 && Number(tok.decimals) <= 18
+      && Object.prototype.hasOwnProperty.call(RPC_MAP, tok.chain)
+    );
+    const list = [...DEFAULT_TOKENS, ...validCustomTokens];
     if (state.kfkContract && !list.some(t => t.symbol === "KFK" && t.chain === "Base")) {
       list.unshift({ symbol: "KFK", name: "KROFKRAM Token", chain: "Base", address: state.kfkContract, decimals: 18 });
     }
@@ -913,6 +950,14 @@ contract KFKToken {
     const base = 10n ** BigInt(decimals);
     const whole = big / base;
     const frac = (big % base).toString().padStart(decimals, "0").slice(0, 6).replace(/0+$/, "");
+    return frac ? `${whole}.${frac}` : whole.toString();
+  }
+  function formatIntegerUnits(rawValue, decimals) {
+    if (!/^\d+$/.test(String(rawValue))) throw new Error("Saldo asset non valido");
+    const big = BigInt(rawValue);
+    const base = 10n ** BigInt(decimals);
+    const whole = big / base;
+    const frac = (big % base).toString().padStart(decimals, "0").slice(0, 8).replace(/0+$/, "");
     return frac ? `${whole}.${frac}` : whole.toString();
   }
   async function rpcCall(url, method, params) {
@@ -940,11 +985,11 @@ contract KFKToken {
       const info = mwBalanceCache[w.address] || { text: "--", status: "in attesa", cls: "" };
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td><strong>${w.label}</strong></td>
-        <td><span class="pill">${w.type}</span></td>
-        <td class="mono">${shortAddr(w.address)}</td>
-        <td class="mono">${info.text}</td>
-        <td><span class="pill ${info.cls}">${info.status}</span></td>
+        <td><strong>${escapeHtml(w.label)}</strong></td>
+        <td><span class="pill">${escapeHtml(w.type)}</span></td>
+        <td class="mono">${escapeHtml(shortAddr(w.address))}</td>
+        <td class="mono">${escapeHtml(info.text)}</td>
+        <td><span class="pill ${escapeHtml(info.cls)}">${escapeHtml(info.status)}</span></td>
         <td><button class="sec" data-rm-mw="${idx}">✕</button></td>
       `;
       tbody.appendChild(tr);
@@ -967,16 +1012,55 @@ contract KFKToken {
     for (const w of state.watchedWallets) {
       try {
         if (w.type === "Waves") {
-          const res = await fetch(`https://nodes.wavesnodes.com/addresses/balance/${w.address}`);
-          const j = await res.json();
-          const val = (Number(j.balance || 0) / 1e8).toFixed(4);
-          mwBalanceCache[w.address] = { text: `${val} WAVES`, status: "OK", cls: "confirmed" };
-          logCons(`${w.label}: ${val} WAVES`);
+          if (!/^3P[1-9A-HJ-NP-Za-km-z]{33}$/.test(w.address)) throw new Error("Indirizzo Waves mainnet non valido");
+          const response = await fetch(`https://nodes.wavesnodes.com/addresses/balance/${encodeURIComponent(w.address)}`);
+          if (!response.ok) throw new Error(`Waves API HTTP ${response.status}`);
+          const account = await response.json();
+          const val = Number(account.balance || 0) / 1e8;
+          const results = [`${val.toFixed(4)} WAVES`];
+          const assets = getAllTokens().filter(tok => tok.chain === "Waves" && tok.address !== "native" && /^[1-9A-HJ-NP-Za-km-z]{20,50}$/.test(tok.address));
+          const tokenBalances = await Promise.all(assets.map(async tok => {
+            try {
+              const assetId = encodeURIComponent(tok.address);
+              const [balanceResponse, detailsResponse] = await Promise.all([
+                fetch(`https://nodes.wavesnodes.com/assets/balance/${encodeURIComponent(w.address)}/${assetId}`),
+                fetch(`https://nodes.wavesnodes.com/assets/details/${assetId}`)
+              ]);
+              if (!balanceResponse.ok || !detailsResponse.ok) throw new Error("asset API non disponibile");
+              const [assetBalance, details] = await Promise.all([balanceResponse.json(), detailsResponse.json()]);
+              const decimals = Number(details.decimals);
+              if (!Number.isInteger(decimals) || decimals < 0 || decimals > 18) throw new Error("decimali invalidi");
+              const balance = Number(formatIntegerUnits(assetBalance.balance, decimals));
+              return balance > 0 ? `${balance} ${tok.symbol}` : null;
+            } catch (e) {
+              return `${tok.symbol}: errore lettura`;
+            }
+          }));
+          results.push(...tokenBalances.filter(Boolean));
+          const partial = tokenBalances.some(result => typeof result === "string" && result.includes(": errore lettura"));
+          mwBalanceCache[w.address] = { text: results.join(", "), status: partial ? "parziale" : "OK", cls: partial ? "pending" : "confirmed" };
+          logCons(`${w.label}: ${results.join(", ")}`);
         } else {
-          const hexBase = await rpcCall(RPC_MAP.Base, "eth_getBalance", [w.address, "latest"]);
-          const valBase = formatUnits(hexBase, 18);
-          mwBalanceCache[w.address] = { text: `${valBase} ETH (Base)`, status: "OK", cls: "confirmed" };
-          logCons(`${w.label}: ${valBase} ETH su Base`);
+          if (!/^0x[a-fA-F0-9]{40}$/.test(w.address)) throw new Error("Indirizzo EVM non valido");
+          const tokens = getAllTokens().filter(tok => tok.chain !== "Waves" && tok.address !== "custom-faucet");
+          const balances = await Promise.all(tokens.map(async tok => {
+            try {
+              const rpc = RPC_MAP[tok.chain];
+              if (!rpc) return null;
+              const raw = tok.address === "native"
+                ? await rpcCall(rpc, "eth_getBalance", [w.address, "latest"])
+                : await rpcCall(rpc, "eth_call", [{ to: tok.address, data: balanceOfData(w.address) }, "latest"]);
+              const amount = Number(formatUnits(raw, tok.decimals));
+              return amount > 0 ? `${tok.symbol} ${amount} (${tok.chain})` : null;
+            } catch (e) {
+              return `${tok.symbol} (${tok.chain}): errore lettura`;
+            }
+          }));
+          const found = balances.filter(Boolean);
+          const summary = found.length ? found.join(", ") : "nessun saldo negli asset/reti supportati";
+          const partial = found.some(result => result.includes(": errore lettura"));
+          mwBalanceCache[w.address] = { text: summary, status: partial ? "parziale" : "OK", cls: partial ? "pending" : "confirmed" };
+          logCons(`${w.label}: ${summary}`);
         }
       } catch (e) {
         mwBalanceCache[w.address] = { text: "err", status: "RPC err", cls: "failed" };
@@ -1029,14 +1113,14 @@ contract KFKToken {
     rows.forEach(r => {
       const tr = document.createElement("tr");
       tr.className = "clickable";
-      const contractLabel = r.tok.address === "native" ? "Nativo" : (r.tok.address === "custom-faucet" ? "Faucet / ID" : `<span class="mono">${shortAddr(r.tok.address)}</span>`);
+      const contractLabel = r.tok.address === "native" ? "Nativo" : (r.tok.address === "custom-faucet" ? "Asset ID non configurato" : `<span class="mono">${escapeHtml(shortAddr(r.tok.address))}</span>`);
       tr.innerHTML = `
-        <td><strong>${r.tok.symbol}</strong> <span style="color:var(--muted);font-size:0.78rem;">${r.tok.name || ""}</span></td>
-        <td><span class="pill">${r.tok.chain}</span></td>
+        <td><strong>${escapeHtml(r.tok.symbol)}</strong> <span style="color:var(--muted);font-size:0.78rem;">${escapeHtml(r.tok.name || "")}</span></td>
+        <td><span class="pill">${escapeHtml(r.tok.chain)}</span></td>
         <td>${contractLabel}</td>
-        <td class="mono">${r.bInfo.balance}</td>
-        <td class="mono" style="color:${r.credit > 0 ? 'var(--accent2)' : 'var(--muted)'};">${r.credit > 0 ? r.credit : '0'}</td>
-        <td><span class="pill ${r.bInfo.cls}">${r.bInfo.status}</span></td>
+        <td class="mono">${escapeHtml(r.bInfo.balance)}</td>
+        <td class="mono" style="color:${r.credit > 0 ? 'var(--accent2)' : 'var(--muted)'};">${r.credit > 0 ? escapeHtml(r.credit) : '0'}</td>
+        <td><span class="pill ${escapeHtml(r.bInfo.cls)}">${escapeHtml(r.bInfo.status)}</span></td>
       `;
       tr.addEventListener("click", () => openExchangeModal(r.tok));
       tbody.appendChild(tr);
@@ -1045,6 +1129,7 @@ contract KFKToken {
 
   async function refreshAllBalances() {
     const addr = getActiveWallet();
+    if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) throw new Error("Indirizzo EVM attivo non valido.");
     document.getElementById("activeAddrBox").textContent = addr;
     document.getElementById("primaryAddrLabel").textContent = addr;
     document.getElementById("primaryBaseScan").href = `https://basescan.org/address/${addr}`;
@@ -1062,13 +1147,29 @@ contract KFKToken {
             continue;
           }
           if (tok.address === "native") {
-            const res = await fetch(`https://nodes.wavesnodes.com/addresses/balance/${state.wavesAddress}`);
+            const res = await fetch(`https://nodes.wavesnodes.com/addresses/balance/${encodeURIComponent(state.wavesAddress)}`);
+            if (!res.ok) throw new Error(`Waves API HTTP ${res.status}`);
             const j = await res.json();
             const val = (Number(j.balance || 0) / 1e8);
             balanceCache[k] = { balance: val.toFixed(4), num: val, status: "OK", cls: "confirmed" };
             okCount++;
+          } else if (/^[1-9A-HJ-NP-Za-km-z]{20,50}$/.test(tok.address)) {
+            const assetId = encodeURIComponent(tok.address);
+            const [balanceResponse, detailResponse] = await Promise.all([
+              fetch(`https://nodes.wavesnodes.com/assets/balance/${encodeURIComponent(state.wavesAddress)}/${assetId}`),
+              fetch(`https://nodes.wavesnodes.com/assets/details/${assetId}`)
+            ]);
+            if (!balanceResponse.ok || !detailResponse.ok) throw new Error("Waves asset API non disponibile");
+            const [assetBalance, assetDetails] = await Promise.all([balanceResponse.json(), detailResponse.json()]);
+            const decimals = Number(assetDetails.decimals);
+            if (!Number.isInteger(decimals) || decimals < 0 || decimals > 18) {
+              throw new Error("Dettagli asset Waves non validi");
+            }
+            const displayBalance = formatIntegerUnits(assetBalance.balance, decimals);
+            balanceCache[k] = { balance: displayBalance, num: Number(displayBalance), status: "OK", cls: "confirmed" };
+            okCount++;
           } else {
-            balanceCache[k] = { balance: "manuale", num: 0, status: "faucet/ID", cls: "pending" };
+            balanceCache[k] = { balance: "non verificato", num: 0, status: "serve Asset ID", cls: "pending" };
           }
           continue;
         }
@@ -1151,6 +1252,7 @@ contract KFKToken {
     document.getElementById("exSubtitle").textContent = `Rete: ${tok.chain} | Contratto/ID: ${tok.address}`;
     document.getElementById("exBalWallet").textContent = bInfo.balance;
     document.getElementById("exBalCredit").textContent = String(credit);
+    document.getElementById("exSendAmountLabel").textContent = `Importo (${tok.symbol})`;
     document.getElementById("exFeeInfo").textContent = FEE_LABEL[tok.chain] || "Variabile";
     document.getElementById("exReceiveAddr").value = tok.chain === "Waves" ? (state.wavesAddress || "Imposta indirizzo 3P... nel tab Crypto & Wallet") : getActiveWallet();
     drawIndicatorChart(tok.symbol);
@@ -1212,20 +1314,20 @@ contract KFKToken {
       item.className = "wallet-item";
       item.innerHTML = `
         <div class="wallet-item-top">
-          <span class="wallet-name">${w.name}</span>
+          <span class="wallet-name">${escapeHtml(w.name)}</span>
           <span class="pill ${detected ? "confirmed" : ""}">${detected ? "Rilevato qui" : "Browser esterno"}</span>
         </div>
         <div class="wallet-actions">
           ${w.isKfk
-            ? `<button class="ok" data-open-kfk="${currentUrl}">Apri nel Browser KFK</button>
+            ? `<button class="ok" data-open-kfk="${escapeHtml(currentUrl)}">Apri nel Browser KFK</button>
                <button class="sec" data-open-kfk="https://basescan.org">Apri BaseScan in KFK</button>`
             : `${detected ? `<button class="ok" data-connect-id="${w.id}">Collega qui</button>` : ""}
                ${(isHttps && !isLocalFile)
-                 ? `<a class="btn ${detected ? "sec" : "ok"}" href="${dappUrl}" target="_blank" rel="noopener">Apri nel Browser ${w.name}</a>`
-                 : `<button class="sec" data-local-warn="${w.name}">Apri in ${w.name} (richiede HTTPS)</button>`
+                 ? `<a class="btn ${detected ? "sec" : "ok"}" href="${escapeHtml(dappUrl)}" target="_blank" rel="noopener">Apri nel Browser ${escapeHtml(w.name)}</a>`
+                 : `<button class="sec" data-local-warn="${escapeHtml(w.name)}">Apri in ${escapeHtml(w.name)} (richiede HTTPS)</button>`
                }
-               <button class="sec" data-open-kfk="${w.site}">Apri nel Browser KFK</button>
-               <a class="btn sec" href="${w.site}" target="_blank" rel="noopener">Sito Ufficiale ↗</a>`
+               <button class="sec" data-open-kfk="${escapeHtml(w.site)}">Apri nel Browser KFK</button>
+               <a class="btn sec" href="${escapeHtml(w.site)}" target="_blank" rel="noopener">Sito Ufficiale ↗</a>`
           }
         </div>
       `;
@@ -1261,7 +1363,7 @@ contract KFKToken {
   function openInKfkBrowser(url) {
     let target = (url || "").trim();
     if (!target) return;
-    if (!/^https?:\/\//i.test(target) && !target.startsWith("blob:") && !target.startsWith("data:")) {
+    if (!/^https?:\/\//i.test(target) && !target.startsWith("blob:")) {
       target = "https://" + target;
     }
     document.getElementById("kfkUrlInput").value = target;
@@ -1271,16 +1373,166 @@ contract KFKToken {
   }
 
   async function ensureMetaMask() {
-    if (!window.ethereum) {
+    if (!window.ethereum || typeof window.ethereum.request !== "function") {
       renderWalletModal();
       document.getElementById("walletModal").classList.add("open");
-      throw new Error("window.ethereum non disponibile");
+      throw new Error("Nessun wallet EVM rilevato. Apri l'app nel browser del wallet.");
     }
     const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+    if (!Array.isArray(accounts) || !accounts[0] || !/^0x[a-fA-F0-9]{40}$/.test(accounts[0])) {
+      throw new Error("Il wallet non ha autorizzato un indirizzo EVM valido.");
+    }
     connectedAccount = accounts[0];
     document.getElementById("connStatus").textContent = `Wallet: ${shortAddr(connectedAccount)}`;
     document.getElementById("connStatus").classList.remove("badge-warn");
+    registerWalletAccountEvents();
     return connectedAccount;
+  }
+
+  let walletListenersRegistered = false;
+  function registerWalletAccountEvents() {
+    if (walletListenersRegistered || !window.ethereum || typeof window.ethereum.on !== "function") return;
+    walletListenersRegistered = true;
+    window.ethereum.on("accountsChanged", accounts => {
+      connectedAccount = Array.isArray(accounts) && /^0x[a-fA-F0-9]{40}$/.test(accounts[0] || "") ? accounts[0] : null;
+      const status = document.getElementById("connStatus");
+      status.textContent = connectedAccount ? `Wallet: ${shortAddr(connectedAccount)}` : "Wallet: non connesso";
+      status.classList.toggle("badge-warn", !connectedAccount);
+      refreshAllBalances().catch(e => log(`Aggiornamento wallet non riuscito: ${e.message || e}`));
+    });
+    window.ethereum.on("chainChanged", () => {
+      refreshAllBalances().catch(e => log(`Aggiornamento rete non riuscito: ${e.message || e}`));
+    });
+  }
+
+  function parseNativeAmount(value) {
+    const input = String(value ?? "").trim();
+    if (!/^(?:0|[1-9]\d*)(?:\.\d{1,18})?$/.test(input) || /^0(?:\.0*)?$/.test(input)) {
+      throw new Error("Inserisci un importo positivo con massimo 18 decimali.");
+    }
+    const [whole, fraction = ""] = input.split(".");
+    const wei = BigInt(whole) * 10n ** 18n + BigInt((fraction + "0".repeat(18)).slice(0, 18));
+    if (wei <= 0n) throw new Error("L'importo deve essere maggiore di zero.");
+    return "0x" + wei.toString(16);
+  }
+
+  function parseTokenAmount(value, decimals) {
+    const input = String(value ?? "").trim();
+    if (!Number.isInteger(decimals) || decimals < 0 || decimals > 18) throw new Error("Decimali token non validi.");
+    const pattern = decimals === 0 ? /^(?:0|[1-9]\d*)$/ : new RegExp(`^(?:0|[1-9]\\d*)(?:\\.\\d{1,${decimals}})?$`);
+    if (!pattern.test(input) || /^0(?:\.0*)?$/.test(input)) throw new Error(`Inserisci un importo positivo con massimo ${decimals} decimali.`);
+    const [whole, fraction = ""] = input.split(".");
+    return BigInt(whole) * 10n ** BigInt(decimals) + BigInt((fraction + "0".repeat(decimals)).slice(0, decimals));
+  }
+
+  async function ensureEvmNetwork(networkName) {
+    const config = EVM_NETWORKS[networkName];
+    if (!config) throw new Error("Rete non supportata per trasferimenti reali.");
+    const current = await window.ethereum.request({ method: "eth_chainId" });
+    if (Number.parseInt(current, 16) === config.chainId) return config;
+    try {
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: config.hexChainId }]
+      });
+    } catch (e) {
+      if (e.code === 4902) {
+        throw new Error(`La rete ${networkName} non è configurata nel wallet. Aggiungila manualmente e riprova.`);
+      }
+      throw e;
+    }
+    const confirmedChain = await window.ethereum.request({ method: "eth_chainId" });
+    if (Number.parseInt(confirmedChain, 16) !== config.chainId) {
+      throw new Error(`Il wallet non è passato alla rete ${networkName}; nessuna transazione inviata.`);
+    }
+    return config;
+  }
+
+  function createNativeTransfer({ to, amount, networkName, label }) {
+    if (!/^0x[a-fA-F0-9]{40}$/.test(to)) throw new Error("Inserisci un indirizzo EVM destinatario valido.");
+    const valueWei = parseNativeAmount(amount);
+    if (!EVM_NETWORKS[networkName]) throw new Error("Seleziona una rete EVM supportata.");
+    return {
+      id: Date.now(),
+      createdAt: new Date().toLocaleString("it-IT"),
+      kind: "native-transfer",
+      chain: networkName,
+      label,
+      to,
+      valueWei,
+      valueEth: String(amount),
+      status: "pending"
+    };
+  }
+
+  function createTokenTransfer({ to, amount, token }) {
+    if (!token || token.chain === "Waves" || token.address === "native" || !EVM_NETWORKS[token.chain]) {
+      throw new Error("Questo asset non supporta trasferimenti ERC-20 tramite il wallet EVM.");
+    }
+    if (!/^0x[a-fA-F0-9]{40}$/.test(token.address)) throw new Error("Indirizzo del contratto token non valido.");
+    if (!/^0x[a-fA-F0-9]{40}$/.test(to)) throw new Error("Inserisci un indirizzo EVM destinatario valido.");
+    const amountUnits = parseTokenAmount(amount, token.decimals);
+    return {
+      id: Date.now(),
+      createdAt: new Date().toLocaleString("it-IT"),
+      kind: "erc20-transfer",
+      chain: token.chain,
+      label: `Invio ${token.symbol}`,
+      symbol: token.symbol,
+      contract: token.address,
+      decimals: token.decimals,
+      valueUnits: amountUnits.toString(),
+      valueEth: String(amount),
+      to,
+      status: "pending"
+    };
+  }
+
+  async function sendQueuedTransfer(tx) {
+    if (!tx || !["native-transfer", "erc20-transfer"].includes(tx.kind)) {
+      throw new Error("Questa voce legacy non è un trasferimento verificato; ricrea l'operazione dal pannello dell'asset.");
+    }
+    const from = await ensureMetaMask();
+    if (tx.from && String(tx.from).toLowerCase() !== from.toLowerCase()) {
+      throw new Error("Il wallet collegato non coincide con il wallet origine selezionato. Collega il wallet originale per autorizzare il trasferimento.");
+    }
+    const config = await ensureEvmNetwork(tx.chain);
+    const to = String(tx.to || "");
+    if (!/^0x[a-fA-F0-9]{40}$/.test(to)) throw new Error("Indirizzo destinatario non valido.");
+    let request;
+    let confirmation;
+    if (tx.kind === "native-transfer") {
+      const expectedValue = parseNativeAmount(tx.valueEth);
+      if (tx.valueWei && BigInt(tx.valueWei) !== BigInt(expectedValue)) {
+        throw new Error("Importo in coda non coerente. Rimuovi la voce e ricrea il trasferimento.");
+      }
+      request = { from, to, value: expectedValue, data: "0x" };
+      confirmation = `Asset nativo: ${config.native}\nImporto: ${tx.valueEth} ${config.native}`;
+    } else {
+      const contract = String(tx.contract || "");
+      const decimals = Number(tx.decimals);
+      if (!/^0x[a-fA-F0-9]{40}$/.test(contract)) throw new Error("Contratto token non valido.");
+      const units = parseTokenAmount(tx.valueEth, decimals);
+      if (String(units) !== String(tx.valueUnits)) throw new Error("Importo token in coda non coerente. Rimuovi la voce e ricrea il trasferimento.");
+      const encodedAddress = to.slice(2).toLowerCase().padStart(64, "0");
+      const encodedAmount = units.toString(16).padStart(64, "0");
+      request = { from, to: contract, value: "0x0", data: `0xa9059cbb${encodedAddress}${encodedAmount}` };
+      confirmation = `Token: ${tx.symbol}\nContratto: ${contract}\nImporto: ${tx.valueEth} ${tx.symbol}`;
+    }
+    const confirmed = confirm(
+      `Confermi di aprire MetaMask per questo trasferimento?\n\nDa: ${from}\nRete: ${tx.chain} (${config.chainId})\n${confirmation}\nDestinatario: ${to}\n\nControlla anche i dettagli e il gas nel wallet; nulla viene inviato senza la firma finale in MetaMask.`
+    );
+    if (!confirmed) return;
+    const hash = await window.ethereum.request({
+      method: "eth_sendTransaction",
+      params: [request]
+    });
+    tx.txHash = hash;
+    tx.chain = tx.chain || "Base";
+    tx.status = "sent";
+    saveState();
+    renderTxQueue();
+    log(`Trasferimento ${tx.kind === "erc20-transfer" ? tx.symbol : config.native} inviato su ${tx.chain}: ${hash}`);
   }
 
   function renderTxQueue() {
@@ -1307,7 +1559,8 @@ contract KFKToken {
       tr.appendChild(createdAt);
 
       const label = document.createElement("td");
-      label.textContent = displayValue(tx.label) || "Trade / TX";
+      const chain = EVM_NETWORKS[tx.chain || "Base"] ? tx.chain || "Base" : "Rete legacy";
+      label.textContent = `${displayValue(tx.label) || "Trasferimento"} (${chain})`;
       tr.appendChild(label);
 
       const to = document.createElement("td");
@@ -1317,7 +1570,8 @@ contract KFKToken {
 
       const value = document.createElement("td");
       value.className = "mono";
-      value.textContent = displayValue(tx.valueEth);
+      const unit = tx.kind === "erc20-transfer" ? displayValue(tx.symbol) : (EVM_NETWORKS[tx.chain || "Base"]?.native || "asset");
+      value.textContent = `${displayValue(tx.valueEth)} ${unit}`;
       tr.appendChild(value);
 
       const statusCell = document.createElement("td");
@@ -1330,11 +1584,12 @@ contract KFKToken {
       statusPill.textContent = status;
       statusCell.appendChild(statusPill);
       if (typeof tx.txHash === "string" && /^0x[a-fA-F0-9]{64}$/.test(tx.txHash)) {
+        const network = EVM_NETWORKS[tx.chain || "Base"] || EVM_NETWORKS.Base;
         const hashLink = document.createElement("a");
-        hashLink.href = `https://basescan.org/tx/${tx.txHash}`;
+        hashLink.href = `${network.explorer}${tx.txHash}`;
         hashLink.target = "_blank";
         hashLink.rel = "noopener";
-        hashLink.textContent = "BaseScan ↗";
+        hashLink.textContent = "Explorer ↗";
         statusCell.append(" ", hashLink);
       }
       tr.appendChild(statusCell);
@@ -1342,12 +1597,17 @@ contract KFKToken {
       const actions = document.createElement("td");
       actions.style.display = "flex";
       actions.style.gap = "6px";
-      if (status === "pending") {
+      if (status === "pending" && ["native-transfer", "erc20-transfer"].includes(tx.kind)) {
         const signButton = document.createElement("button");
         signButton.className = "ok";
         signButton.dataset.sign = String(i);
-        signButton.textContent = "Firma & Trasmetti";
+        signButton.textContent = `Firma (${tx.chain})`;
         actions.appendChild(signButton);
+      } else if (status === "pending") {
+        const note = document.createElement("span");
+        note.className = "small-note";
+        note.textContent = "Voce legacy: non firmabile";
+        actions.appendChild(note);
       }
       const deleteButton = document.createElement("button");
       deleteButton.className = "sec";
@@ -1359,13 +1619,10 @@ contract KFKToken {
     });
     tbody.querySelectorAll("[data-sign]").forEach(b => b.addEventListener("click", async () => {
       const tx = state.txQueue[Number(b.dataset.sign)];
-      try {
-        const from = await ensureMetaMask();
-        const wei = "0x" + BigInt(Math.round(Number(tx.valueEth) * 1e18)).toString(16);
-        const hash = await window.ethereum.request({ method: "eth_sendTransaction", params: [{ from, to: tx.to, value: wei, data: "0x" }] });
-        tx.txHash = hash; tx.status = "sent"; saveState(); renderTxQueue();
-        log(`TX inviata: ${hash}`);
-      } catch (e) { log("Firma annullata: " + (e.message || e)); }
+      sendQueuedTransfer(tx).catch(e => {
+        log("Trasferimento non inviato: " + (e.message || e));
+        alert("Trasferimento non inviato: " + (e.message || e));
+      });
     }));
     tbody.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
       state.txQueue.splice(Number(b.dataset.del), 1); saveState(); renderTxQueue();
@@ -1455,7 +1712,10 @@ contract KFKToken {
     const label = document.getElementById("mwLabel").value.trim() || "Wallet Secondario";
     const type = document.getElementById("mwType").value;
     const address = document.getElementById("mwAddr").value.trim();
-    if (!address) { alert("Inserisci un indirizzo pubblico."); return; }
+    const validAddress = type === "Waves"
+      ? /^3P[1-9A-HJ-NP-Za-km-z]{33}$/.test(address)
+      : /^0x[a-fA-F0-9]{40}$/.test(address);
+    if (!validAddress) { alert(type === "Waves" ? "Inserisci un indirizzo Waves mainnet 3P... valido." : "Inserisci un indirizzo EVM 0x valido."); return; }
     state.watchedWallets.push({ label, type, address });
     saveState();
     document.getElementById("mwLabel").value = "";
@@ -1470,15 +1730,27 @@ contract KFKToken {
     const op = document.getElementById("consOp").value;
     const val = document.getElementById("consAmount").value;
     const to = document.getElementById("consTo").value.trim();
-    if (!to) { alert("Inserisci un indirizzo di destinazione."); return; }
-    const label = op === "CONSOLIDATE" ? `Raggruppa ${asset}` : `Converti ${asset}`;
-    state.txQueue.unshift({
-      id: Date.now(), createdAt: new Date().toLocaleString("it-IT"),
-      label, to, valueEth: val, status: "pending"
-    });
+    if (op !== "CONSOLIDATE" || !asset.startsWith("ETH:")) {
+      alert("È possibile preparare solo trasferimenti nativi ETH su Base/Ethereum. Token, WAVES, bridge e conversioni richiedono integrazioni specifiche.");
+      return;
+    }
+    const networkName = asset.slice("ETH:".length);
+    if (!EVM_NETWORKS[networkName]) { alert("Rete EVM non supportata."); return; }
+    const sourceAddress = document.getElementById("consFromWallet").value;
+    const sourceWallet = state.watchedWallets.find(w => w.address === sourceAddress);
+    if (!sourceWallet || sourceWallet.type !== "EVM" || !/^0x[a-fA-F0-9]{40}$/.test(sourceWallet.address)) {
+      alert("Seleziona un wallet EVM valido. La transazione deve essere firmata collegando esattamente quel wallet.");
+      return;
+    }
+    let tx;
+    try {
+      tx = createNativeTransfer({ to, amount: val, networkName, label: `Trasferimento ETH (${networkName})` });
+    } catch (e) { alert(e.message || String(e)); return; }
+    tx.from = sourceAddress;
+    state.txQueue.unshift(tx);
     saveState();
     renderTxQueue();
-    logCons(`TX aggiunta alla coda: ${label} (${val}) → ${shortAddr(to)}`);
+    logCons(`Trasferimento preparato: ${val} ETH (${networkName}) → ${shortAddr(to)}`);
     document.querySelector('[data-tab="trading"]').click();
   });
 
@@ -1513,30 +1785,32 @@ contract KFKToken {
     navigator.clipboard?.writeText(document.getElementById("exReceiveAddr").value);
   });
   document.getElementById("btnExQueueOrder").addEventListener("click", () => {
-    if (!activeExchangeToken) return;
-    const side = document.getElementById("exOrderSide").value;
-    const amt = document.getElementById("exOrderAmt").value;
-    const lev = document.getElementById("exLeverage").value;
-    state.txQueue.unshift({
-      id: Date.now(), createdAt: new Date().toLocaleString("it-IT"),
-      label: `${side} ${activeExchangeToken.symbol} (${lev}x)`,
-      to: getActiveWallet(), valueEth: amt, status: "pending"
-    });
-    saveState(); renderTxQueue();
-    document.getElementById("exchangeModal").classList.remove("open");
-    document.querySelector('[data-tab="trading"]').click();
+    alert("Gli ordini DEX non sono disponibili: questa app non ha ancora un router né quotazioni reali. Non è stato creato alcun ordine.");
   });
   document.getElementById("btnExSendQueue").addEventListener("click", () => {
     if (!activeExchangeToken) return;
+    if (activeExchangeToken.chain === "Waves" || activeExchangeToken.address === "custom-faucet") {
+      alert("Il trasferimento di questo asset non è supportato da MetaMask. Per TRIPLE serve il vero Asset ID e il wallet/protocollo Waves corretto.");
+      return;
+    }
+    const nativeNetwork = activeExchangeToken.chain;
+    if (!EVM_NETWORKS[nativeNetwork]) {
+      alert("Rete non supportata per l'invio diretto.");
+      return;
+    }
     const to = document.getElementById("exSendTo").value.trim();
     const amt = document.getElementById("exSendAmt").value;
-    if (!to) return;
-    state.txQueue.unshift({
-      id: Date.now(), createdAt: new Date().toLocaleString("it-IT"),
-      label: `Invio ${activeExchangeToken.symbol} (${activeExchangeToken.chain})`,
-      to, valueEth: amt, status: "pending"
-    });
-    saveState(); renderTxQueue();
+    try {
+      const tx = activeExchangeToken.address === "native"
+        ? createNativeTransfer({ to, amount: amt, networkName: nativeNetwork, label: `Invio ${activeExchangeToken.symbol}` })
+        : createTokenTransfer({ to, amount: amt, token: activeExchangeToken });
+      state.txQueue.unshift(tx);
+      saveState();
+      renderTxQueue();
+    } catch (e) {
+      alert(e.message || String(e));
+      return;
+    }
     document.getElementById("exchangeModal").classList.remove("open");
     document.querySelector('[data-tab="trading"]').click();
   });
@@ -1551,7 +1825,13 @@ contract KFKToken {
     const symbol = document.getElementById("tokSymbol").value.trim().toUpperCase();
     const address = document.getElementById("tokAddr").value.trim();
     const decimals = Number(document.getElementById("tokDec").value || 18);
-    if (!symbol || !address) { alert("Inserisci simbolo e indirizzo contratto/asset ID."); return; }
+    const validAddress = chain === "Waves"
+      ? /^[1-9A-HJ-NP-Za-km-z]{20,50}$/.test(address)
+      : /^0x[a-fA-F0-9]{40}$/.test(address);
+    if (!/^[A-Z0-9]{1,12}$/.test(symbol) || !validAddress || !Number.isInteger(decimals) || decimals < 0 || decimals > 18) {
+      alert("Inserisci un simbolo valido, un indirizzo/Asset ID della rete scelta e decimali interi tra 0 e 18.");
+      return;
+    }
     state.customTokens.push({ symbol, name: `Custom ${chain}`, chain, address, decimals });
     saveState();
     document.getElementById("tokSymbol").value = "";
@@ -1560,7 +1840,12 @@ contract KFKToken {
   });
 
   document.getElementById("btnSaveWavesAddr").addEventListener("click", () => {
-    state.wavesAddress = document.getElementById("wavesAddrInput").value.trim();
+    const address = document.getElementById("wavesAddrInput").value.trim();
+    if (address && !/^3P[1-9A-HJ-NP-Za-km-z]{33}$/.test(address)) {
+      alert("Indirizzo Waves mainnet non valido: inserisci solo l'indirizzo pubblico 3P... .");
+      return;
+    }
+    state.wavesAddress = address;
     saveState();
     refreshAllBalances();
   });
@@ -1585,21 +1870,53 @@ contract KFKToken {
 
   document.getElementById("btnGlobalRefresh").addEventListener("click", refreshAllBalances);
   document.getElementById("btnExportState").addEventListener("click", () => downloadFile("krofkram_v33_v9_backup.json", JSON.stringify(state, null, 2)));
-  document.getElementById("btnExportTxFile").addEventListener("click", () => downloadFile("kfk_trading_tx_queue.json", JSON.stringify({ chainId: BASE_CHAIN_ID, wallet: getActiveWallet(), transactions: state.txQueue }, null, 2)));
+  document.getElementById("btnExportTxFile").addEventListener("click", () => downloadFile("kfk_trading_tx_queue.json", JSON.stringify({ chainIds: [...new Set(state.txQueue.map(tx => EVM_NETWORKS[tx.chain]?.chainId).filter(Boolean))], wallet: getActiveWallet(), transactions: state.txQueue }, null, 2)));
   document.getElementById("btnClearTx").addEventListener("click", () => { state.txQueue = []; saveState(); renderTxQueue(); });
 
   document.getElementById("btnGenTxSignal").addEventListener("click", () => {
-    const mode = document.getElementById("trMode").value;
-    const to = document.getElementById("trTarget").value.trim();
     const val = document.getElementById("trCapEth").value;
-    if (mode === "sim") { log(`[SIMULAZIONE] Segnale ${val} ETH -> ${shortAddr(to)}`); return; }
-    state.txQueue.unshift({ id: Date.now(), createdAt: new Date().toLocaleString("it-IT"), label: "Auto-Trading (Min Fee)", to, valueEth: val, status: "pending" });
-    saveState(); renderTxQueue();
+    const amount = Number(val);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      alert("Inserisci un importo positivo per il segnale informativo.");
+      return;
+    }
+    log(`Segnale solo informativo: importo configurato ${amount} ETH. Nessuna quotazione DEX o strategia operativa è configurata; nessun ordine creato.`);
   });
 
   document.getElementById("btnAddSendToQueue").addEventListener("click", () => {
-    state.txQueue.unshift({ id: Date.now(), createdAt: new Date().toLocaleString("it-IT"), label: "Invio Diretto ETH", to: document.getElementById("sendTo").value.trim(), valueEth: document.getElementById("sendAmount").value, status: "pending" });
+    let tx;
+    try {
+      tx = createNativeTransfer({
+        to: document.getElementById("sendTo").value.trim(),
+        amount: document.getElementById("sendAmount").value,
+        networkName: document.getElementById("sendNetwork").value,
+        label: "Invio diretto asset nativo"
+      });
+    } catch (e) { alert(e.message || String(e)); return; }
+    state.txQueue.unshift(tx);
     saveState(); renderTxQueue(); document.querySelector('[data-tab="trading"]').click();
+  });
+  document.getElementById("sendNetwork").addEventListener("change", (e) => {
+    const config = EVM_NETWORKS[e.target.value];
+    document.getElementById("sendAmountLabel").textContent = `Importo (${config.native})`;
+  });
+  document.getElementById("btnSendNow").addEventListener("click", async () => {
+    let tx;
+    try {
+      tx = createNativeTransfer({
+        to: document.getElementById("sendTo").value.trim(),
+        amount: document.getElementById("sendAmount").value,
+        networkName: document.getElementById("sendNetwork").value,
+        label: "Invio diretto asset nativo"
+      });
+      state.txQueue.unshift(tx);
+      saveState();
+      renderTxQueue();
+      await sendQueuedTransfer(tx);
+    } catch (e) {
+      log("Invio diretto non eseguito: " + (e.message || e));
+      alert("Invio non eseguito: " + (e.message || e));
+    }
   });
 
   document.getElementById("btnResetLocal").addEventListener("click", () => {
@@ -1665,7 +1982,12 @@ contract KFKToken {
       const existing = new Set(state.customTokens.map(t => tokKey(t)));
       let tAdded = 0;
       for (const tok of data.customTokens) {
-        if (tok && tok.symbol && tok.address && !existing.has(tokKey(tok))) {
+        const validToken = tok && typeof tok.symbol === "string" && /^[A-Za-z0-9]{1,12}$/.test(tok.symbol)
+          && typeof tok.address === "string"
+          && (tok.chain === "Waves" ? /^[1-9A-HJ-NP-Za-km-z]{20,50}$/.test(tok.address) : /^0x[a-fA-F0-9]{40}$/.test(tok.address))
+          && Number.isInteger(Number(tok.decimals)) && Number(tok.decimals) >= 0 && Number(tok.decimals) <= 18
+          && Object.prototype.hasOwnProperty.call(RPC_MAP, tok.chain);
+        if (validToken && !existing.has(tokKey(tok))) {
           existing.add(tokKey(tok));
           state.customTokens.push(tok);
           tAdded++;
@@ -1679,7 +2001,10 @@ contract KFKToken {
       const existingW = new Set(state.watchedWallets.map(w => (w.address || "").toLowerCase()));
       let wAdded = 0;
       for (const w of data.watchedWallets) {
-        if (w && w.address && !existingW.has(w.address.toLowerCase())) {
+        const validWallet = w && typeof w.address === "string"
+          && (w.type === "Waves" ? /^3P[1-9A-HJ-NP-Za-km-z]{33}$/.test(w.address) : /^0x[a-fA-F0-9]{40}$/.test(w.address))
+          && (w.type === "Waves" || w.type === "EVM");
+        if (validWallet && !existingW.has(w.address.toLowerCase())) {
           existingW.add(w.address.toLowerCase());
           state.watchedWallets.push(w);
           wAdded++;
@@ -1693,7 +2018,7 @@ contract KFKToken {
       state.kfkContract = data.kfkContract;
       summary.push("contratto KFK importato");
     }
-    if (data.wavesAddress && !state.wavesAddress) {
+    if (typeof data.wavesAddress === "string" && /^3P[1-9A-HJ-NP-Za-km-z]{33}$/.test(data.wavesAddress) && !state.wavesAddress) {
       state.wavesAddress = data.wavesAddress;
       summary.push("indirizzo Waves importato");
     }
