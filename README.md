@@ -2,7 +2,7 @@
 
 Applicazione web per la gestione di un portfolio e di operazioni su più reti blockchain.
 
-**[Apri KROFKRAM](https://markko1979.github.io/kfk-public/)**
+**[Apri KROFKRAM](https://krofkram.github.io/)**
 
 ## Reti e asset
 
