@@ -1,21 +1,9 @@
-# KROFKRAM v16
+# KROFKRAM v16.3 — KFK Platform
 
-Applicazione web per la gestione di un portfolio e di operazioni su più reti blockchain.
+Applicazione web e PWA per il portfolio e le operazioni su più reti blockchain.
 
-**[Apri KROFKRAM](https://krofkram.github.io/)**
+**[Apri KFK Platform](https://krofkram.github.io/)**
 
-## Reti e asset
+Supporta wallet esterni non-custodial, portfolio multi-chain, importazione ed esportazione JSON e preparazione di transazioni.
 
-Base, Ethereum, Polygon, Arbitrum, Optimism, BNB Smart Chain (BSC), Waves e Spheroid Universe (SPH).
-
-## Funzionalità principali
-
-- Portfolio multi-chain e gestione di coin e token.
-- Importazione ed esportazione di più file JSON.
-- Coda delle transazioni (TX queue).
-- Funzionalità KFKToken e Solidity.
-- Collegamento a wallet esterni non-custodial.
-
-## Sicurezza
-
-La custodia delle chiavi resta nel wallet esterno, ad esempio MetaMask, Coinbase Wallet, Trust Wallet, Rabby, Rainbow o Waves Keeper. **Non inserire mai seed phrase o chiavi private nell'app.**
+La custodia delle chiavi resta nel wallet esterno. **Non inserire mai seed phrase o chiavi private nell'app.**
