@@ -1,4 +1,4 @@
-# KROFKRAM v33 Enhanced v14
+# KROFKRAM v15
 
 Applicazione web per la gestione di un portfolio e di operazioni su più reti blockchain.
 
