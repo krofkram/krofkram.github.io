@@ -1,4 +1,4 @@
-# KROFKRAM v15
+# KROFKRAM v16
 
 Applicazione web per la gestione di un portfolio e di operazioni su più reti blockchain.
 
