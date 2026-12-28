@@ -39,7 +39,7 @@ small,.mut{color:var(--mut)}
 .wrow{display:flex;flex-direction:column;gap:2px;padding:8px 9px;border:1px solid var(--line);border-radius:10px;background:rgba(2,8,23,.35);margin:6px 0}
 .wrow .wname{font-weight:700;font-size:.88rem}
 .wrow .wmeta{font-size:.8rem;color:var(--mut);line-height:1.45}
-.status{font-size:.88rem;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);display:none;line-height:1.42}
+.status{font-size:.88rem;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);display:none;line-height:1.42;white-space:pre-line}
 .status.show{display:block}
 .status.ok{border-color:rgba(34,197,94,.55);color:#bbf7d0;background:rgba(34,197,94,.1)}
 .status.warn{border-color:rgba(245,158,11,.55);color:#fde68a;background:rgba(245,158,11,.1)}
@@ -59,6 +59,7 @@ a{color:var(--acc)}
 .nextbox .nl{font-size:.74rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 .nextbox .nt{font-size:1rem;font-weight:800;margin:2px 0 3px}
 .nextbox .nw{font-size:.84rem;color:var(--gold);font-weight:700}
+.ver{font-size:.72rem;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -66,7 +67,7 @@ a{color:var(--acc)}
 <div class="top">
   <div>
     <h1>KROFKRAM · Wallet operativi</h1>
-    <small>Firme guidate su Base Mainnet · pool v2</small>
+    <small>Firme guidate su Base Mainnet · pool v2 · <span class="ver" id="ver">v3</span></small>
   </div>
   <span class="pill" id="netPill">rete…</span>
 </div>
@@ -83,14 +84,14 @@ a{color:var(--acc)}
     <span class="val" id="accRole">—</span>
   </div>
   <button class="btn acc" id="btnConnect" type="button">Collega MetaMask</button>
-  <div class="note">Per cambiare conto: in MetaMask tocca il nome dell'account in alto e scegli quello indicato. Poi torna qui: la pagina si aggiorna da sola.</div>
+  <div class="note">Per cambiare conto: in MetaMask tocca il nome dell'account in alto e scegli quello indicato. Poi torna qui: la pagina riparte da sola.</div>
 </section>
 
 <div class="nextbox" id="nextBox">
   <div class="nl">Prossimo passo</div>
   <div class="nt" id="nextTitle">lettura…</div>
   <div class="nw" id="nextWho">—</div>
-  <button class="btn ok big" id="btnNext" type="button" disabled>Esegui il prossimo passo</button>
+  <button class="btn ok big" id="btnNext" type="button" disabled>Esegui tutto in sequenza</button>
   <button class="btn acc" id="btnSwitch" type="button" style="display:none">Scegli il conto in MetaMask</button>
 </div>
 
@@ -118,7 +119,7 @@ a{color:var(--acc)}
 
 <section class="card">
   <h2>Cosa succede dopo</h2>
-  <p class="small">Con questi cinque passi: il KFK Nodo è il referral diretto di c1 (prima linea) ed è "gestito da c1" nel pool v2, quindi può fare stake ma ogni sua uscita arriva a c1. Il terzo wallet è referral del KFK Nodo (seconda linea) e incassa su c1. Dopo si passa allo stake di prova con i KFK inviati da c1.</p>
+  <p class="small">Con questi cinque passi: il KFK Nodo è il referral diretto di c1 (prima linea) ed è "gestito da c1" nel pool v2; il terzo wallet è referral del KFK Nodo (seconda linea) ed è anch'esso "gestito da c1". Così tutti e due possono fare stake ma ogni uscita arriva a c1. Dopo si passa allo stake di prova con i KFK inviati da c1.</p>
   <details>
     <summary>Dettagli tecnici (per verifica su Basescan)</summary>
     <p class="mono" style="font-size:.76rem;margin-top:6px">
@@ -145,14 +146,14 @@ var CFG={
   registry:'0x44b5da4ee7a497a25682fe6991b4b6af96785ca6',
   pool:'0xb0f656902a5bc0391e2478be060acbb2f1c39b03',
   gasWei:'0x5af3107a4000', // 0.0001 ETH
-  gasDoneWei:50000000000000 // 0.00005 ETH: se c'e' almeno questo, gas gia' presente
+  gasDoneWei:50000000000000 // 0.00005 ETH
 };
 var SEL={
   balanceOf:'0x70a08231', memberId:'0x39106821', referrerOf:'0xd21cacdf',
   managedWallet:'0x84c1b83f', payoutAddress:'0xa5e7aae1', payoutOf:'0x6da61d1e',
   register:'0x4420e486', setManagedWallet:'0xa47c9f40', setPayoutAddress:'0x33ea51a8'
 };
-var S={account:'',chainId:'',eth:{},kfk:{},member:{},ref:{},managed:{},payout:{},payoutAddr:{},busy:false,loaded:false,auto:false};
+var S={account:'',chainId:'',eth:{},kfk:{},member:{},ref:{},managed:{},payout:{},payoutAddr:{},busy:false,loaded:false,auto:false,waitSwitch:false};
 
 function $(id){return document.getElementById(id)}
 function low(a){return String(a||'').toLowerCase()}
@@ -233,28 +234,25 @@ function steps(){
   var managedNodo=S.managed[n]===true && addrEq(S.payout[n],c);
   var regTerzo=S.member[t]>0 && addrEq(S.ref[t],n);
   var regTerzoAny=S.member[t]>0;
-  var payoutTerzo=addrEq(S.payout[t],c);
+  var managedTerzo=S.managed[t]===true && addrEq(S.payout[t],c);
   return [
     {id:'gas',n:1,title:'Manda il gas dal c1 ai due wallet nuovi',who:'c1',short:'Gas dal c1',
      desc:'Un tocco: c1 invia 0,0001 ETH al KFK Nodo e 0,0001 ETH al terzo wallet. Bastano per tutte le firme di questa pagina.',
-     done:gasNodo&&gasTerzo,
-     run:runGas},
-    {id:'managed',n:2,title:'Dichiara il KFK Nodo "gestito da c1"',who:'c1',short:'Nodo gestito da c1',
+     done:gasNodo&&gasTerzo, run:runGas},
+    {id:'managedNodo',n:2,title:'Dichiara il KFK Nodo "gestito da c1"',who:'c1',short:'Nodo gestito da c1',
      desc:'setManagedWallet(nodo, true) sul pool v2. Il nodo può fare stake, ma ogni uscita (claim, withdraw, quota referral) va solo a c1 e nessuno con la sua chiave può cambiare l\'incasso.',
-     done:managedNodo,
-     run:function(){return send('setManagedWallet(nodo, true)',CFG.pool,SEL.setManagedWallet+padAddr(n)+padUint(1),'0x0')}},
-    {id:'regNodo',n:3,title:'Registra il KFK Nodo come referral di c1',who:'nodo',short:'Registra il nodo sotto c1',
+     done:managedNodo, run:function(){return send('setManagedWallet(nodo, true)',CFG.pool,SEL.setManagedWallet+padAddr(n)+padUint(1),'0x0')}},
+    {id:'managedTerzo',n:3,title:'Dichiara il terzo wallet "gestito da c1"',who:'c1',short:'Terzo gestito da c1',
+     desc:'setManagedWallet(terzo, true) sul pool v2: anche il terzo può fare stake, ma ogni suo incasso (premi, capitale, quota referral) arriva solo a c1.',
+     done:managedTerzo, run:function(){return send('setManagedWallet(terzo, true)',CFG.pool,SEL.setManagedWallet+padAddr(t)+padUint(1),'0x0')}},
+    {id:'regNodo',n:4,title:'Registra il KFK Nodo come referral di c1',who:'nodo',short:'Registra il nodo sotto c1',
      desc:'Dal KFK Nodo: register(c1) sul registro referral. Diventa membro #2, prima linea di c1.',
      done:regNodo, blocked:regNodoAny&&!regNodo,
      run:function(){return send('register(c1)',CFG.registry,SEL.register+padAddr(c),'0x0')}},
-    {id:'regTerzo',n:4,title:'Registra il terzo wallet come referral del KFK Nodo',who:'terzo',short:'Registra il terzo sotto il nodo',
-     desc:'Dal terzo wallet: register(nodo) sul registro referral. Diventa membro #3, seconda linea (referral del nodo).',
+    {id:'regTerzo',n:5,title:'Registra il terzo wallet come referral del KFK Nodo',who:'terzo',short:'Registra il terzo sotto il nodo',
+     desc:'Dal terzo wallet: register(nodo) sul registro referral. Diventa membro #3, seconda linea (referral del nodo). Va fatto dopo la registrazione del nodo.',
      done:regTerzo, blocked:regTerzoAny&&!regTerzo,
-     run:function(){return send('register(nodo)',CFG.registry,SEL.register+padAddr(n),'0x0')}},
-    {id:'payoutTerzo',n:5,title:'Imposta l\'incasso del terzo wallet verso c1',who:'terzo',short:'Incasso del terzo verso c1',
-     desc:'Dal terzo wallet: setPayoutAddress(c1) sul pool v2. Da qui in poi ogni suo incasso (premi, capitale) arriva a c1.',
-     done:payoutTerzo,
-     run:function(){return send('setPayoutAddress(c1)',CFG.pool,SEL.setPayoutAddress+padAddr(c),'0x0')}}
+     run:function(){return send('register(nodo)',CFG.registry,SEL.register+padAddr(n),'0x0')}}
   ];
 }
 function pending(){return steps().filter(function(s){return !s.done})}
@@ -309,7 +307,7 @@ function render(){
     $('nextTitle').textContent=nx.n+'. '+nx.short;
     $('nextWho').textContent='Da fare con: '+whoShort(nx.who);
     var rightAccount=(r===nx.who), onBase=(S.chainId===CFG.chainHex);
-    btn.textContent='Esegui il prossimo passo';
+    btn.textContent='Esegui tutto in sequenza';
     btn.disabled=!(rightAccount&&onBase&&isMetaMask()&&!S.busy);
     sw.style.display=(isMetaMask()&&!rightAccount)?'block':'none';
     if(isMetaMask()&&S.account&&!rightAccount&&!S.busy){
@@ -331,7 +329,7 @@ function render(){
     var p=document.createElement('p');p.textContent=st.desc;div.appendChild(p);
     host.appendChild(div);
   });
-  if(S.loaded&&done===list.length){status('Tutti i passi sono completati: KFK Nodo e terzo wallet sono registrati, il nodo è gestito da c1 e il terzo incassa su c1.','ok')}
+  if(S.loaded&&done===list.length){status('Tutti i passi sono completati: KFK Nodo e terzo wallet sono registrati, tutti e due gestiti da c1.','ok')}
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
@@ -395,6 +393,7 @@ function runNext(){
   if(!isMetaMask()){status('Apri questa pagina dentro il browser di MetaMask.','warn');return Promise.resolve()}
   if(roleOf(S.account)!==nx.who){status('Per questo passo serve '+whoShort(nx.who)+': in MetaMask tocca il nome dell\'account in alto e scegli quel conto, poi torna qui.','warn');return Promise.resolve()}
   if(S.chainId!==CFG.chainHex){status('Sei su un\'altra rete: passa a Base in MetaMask.','warn');return Promise.resolve()}
+  if(nx.blocked){status('Attenzione: '+whoShort(nx.who)+' risulta già registrato con un altro referrer. Fermati e scrivimi: non forzo nulla.','err');return Promise.resolve()}
   S.busy=true;S.auto=true;render();
   status(nx.n+'. '+nx.title+': conferma nella finestra di MetaMask…','warn');
   return nx.run().then(function(){
@@ -408,7 +407,8 @@ function runNext(){
       S.busy=false;
       return new Promise(function(r){setTimeout(r,700)}).then(function(){return runNext()});
     }
-    status('Fatto ✓ ('+nx.short+'). Ora in MetaMask passa a '+whoShort(after.who)+' (tocca il nome dell\'account in alto), poi tocca di nuovo "Esegui il prossimo passo".','ok');
+    S.waitSwitch=true;
+    status('Fatto ✓ ('+nx.short+').\nOra in MetaMask passa a '+whoShort(after.who)+' (tocca il nome dell\'account in alto e scegli quel conto). Appena cambi conto riparte da solo, oppure tocca di nuovo "Esegui tutto in sequenza".','ok');
     S.busy=false;S.auto=false;render();
   }).catch(function(e){
     var m=(e&&e.message)||String(e);
@@ -418,13 +418,13 @@ function runNext(){
   });
 }
 
-$('btnNext').onclick=function(){runNext()};
+$('btnNext').onclick=function(){S.waitSwitch=false;runNext()};
 $('btnSwitch').onclick=function(){
   if(!isMetaMask())return;
   window.ethereum.request({method:'wallet_requestPermissions',params:[{eth_accounts:{}}]})
     .then(function(){return refreshAccount()})
     .then(function(){return readState()})
-    .catch(function(){status('Per cambiare conto: in MetaMask tocca il nome dell\'account in alto e scegli quello indicato.','warn')});
+    .catch(function(){status('Per cambiare conto: in MetaMask tocca il nome dell\'account in alto e scegli quello indicato, poi torna qui.','warn')});
 };
 $('btnConnect').onclick=function(){
   if(!isMetaMask())return;
@@ -438,15 +438,20 @@ if(isMetaMask()){
   try{
     window.ethereum.on('accountsChanged',function(acc){
       S.account=acc&&acc[0]||'';render();
-      readState().then(function(){
-        if(S.auto&&!S.busy){var nx=pending()[0];if(nx&&roleOf(S.account)===nx.who){S.auto=false;runNext()}}
-      });
+      readState().then(function(){maybeResume()});
     });
     window.ethereum.on('chainChanged',function(c){S.chainId=c||'';render()});
   }catch(e){}
 }
 refreshAccount().then(function(){return readState()}).catch(function(){render()});
-setInterval(function(){if(!S.busy&&!document.hidden)readState().catch(function(){})},20000);
+function maybeResume(){
+  if(!S.waitSwitch||S.busy||!isMetaMask())return;
+  var nx=pending()[0];
+  if(!nx){S.waitSwitch=false;return}
+  if(roleOf(S.account)===nx.who&&S.chainId===CFG.chainHex){S.waitSwitch=false;runNext()}
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden){refreshAccount().then(function(){return readState()}).then(maybeResume).catch(function(){})}});
+setInterval(function(){if(!S.busy&&!document.hidden)readState().then(maybeResume).catch(function(){})},20000);
 })();
 </script>
 </body>
