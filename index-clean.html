@@ -2988,6 +2988,18 @@
   }
 .v176-gfield{display:flex;flex-direction:column;gap:4px;flex:1 1 140px;min-width:0}.v176-gfield.v176-gwide{flex:2 1 240px}.v176-gfield>span{font-size:.72rem;color:var(--muted);line-height:1.2}.v176-gfield input{width:100%;flex:0 0 auto!important;height:40px;min-height:40px;padding:7px 9px;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:8px;box-sizing:border-box}
 </style>
+<style data-kfk-trend="1">
+.kt-h { margin: 14px 0 6px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted2); font-weight: 800; }
+.kt-h .small-note { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.kt-empty { background: var(--card2); border: 1px dashed rgba(56, 189, 248, 0.35); border-radius: var(--radius-sm); padding: 12px; font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
+.kt-coins { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+.kt-coin { background: var(--card2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 11px; font-size: 0.8rem; line-height: 1.5; word-break: break-word; }
+.kt-coin b { display: block; font-size: 0.95rem; margin-bottom: 2px; }
+.kt-coin .kt-memo { color: var(--muted); font-style: italic; }
+.kt-trend-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 2px; }
+.kt-trend-bar .small-note { margin: 0; }
+@media (max-width: 560px) { .kt-trend-bar .btn { width: 100%; } }
+</style>
 </head>
 <body>
 <div class="top-shell">
@@ -3418,6 +3430,73 @@
 
   <!-- TAB 3: CONTRATTO KFK & DISTRIBUZIONE -->
   <section class="panel" id="tab-mining">
+    <div class="card" id="kfkWalletOpsLinkCardMining" style="margin-bottom:14px;">
+      <div class="card-head">
+        <h2>Wallet operativi · firme guidate</h2>
+        <span class="pill">5 passi</span>
+      </div>
+      <p class="small-note" style="margin-top:0;">
+        I 5 passi per attivare i wallet operativi — <strong>1)</strong> gas dal c1, <strong>2)</strong> KFK Nodo e terzo wallet dichiarati «gestiti da c1» sul pool v2, <strong>3)</strong> registrazione referral del KFK Nodo sotto c1 e del terzo wallet sotto il KFK Nodo — si fanno nella pagina dedicata, con un pulsante per ogni firma e lo stato letto on-chain.
+      </p>
+      <div class="v168-contract-actions">
+        <a class="btn ok btn-sm" id="kfkWalletOpsLinkMining" href="wallet-operativi.html" target="_blank" rel="noopener">Apri wallet-operativi.html ↗</a>
+      </div>
+    </div>
+    <div class="card v172-card" id="kfkTrendCard" style="margin-bottom:14px;">
+      <div class="card-head">
+        <h2>Andamento KROFKRAM</h2>
+        <span class="pill" id="kfkTrendPill">lettura…</span>
+      </div>
+      <p class="small-note" style="margin-top:0;">
+        Sola lettura, dati live da Base Mainnet: nessuna firma, nessuna chiave, nessuna scrittura on-chain. Si aggiorna da sola ogni 60 secondi.
+      </p>
+      <div class="kt-trend-bar">
+        <span class="small-note" id="kfkTrendUpdated">Aggiornamento: —</span>
+        <button class="ok btn-sm" id="kfkTrendBtnRefresh" type="button">Aggiorna</button>
+      </div>
+
+      <div class="kt-h">KFK su Base <span class="small-note">· KFKToken 0x3402…e625</span></div>
+      <div class="v172-kpis">
+        <div class="v172-kpi"><div class="k">Supply totale</div><div class="v" id="ktSupply">—</div><div class="s">KFKToken su Base</div></div>
+        <div class="v172-kpi"><div class="k">Tuoi KFK (c1)</div><div class="v" id="ktC1">—</div><div class="s">wallet fondatore c1 · 0x1030…97c1</div></div>
+        <div class="v172-kpi"><div class="k">Fee token attuale</div><div class="v" id="ktFee">—</div><div class="s" id="ktFeeSub">KFKToken.feeBps() · tetto 0,5%</div></div>
+        <div class="v172-kpi"><div class="k">Prezzo su DEX</div><div class="v" id="ktPrice">—</div><div class="s" id="ktPriceSub">—</div></div>
+        <div class="v172-kpi"><div class="k">Variazione 24h</div><div class="v" id="ktChange">—</div><div class="s" id="ktChangeSub">—</div></div>
+      </div>
+      <div class="v168-contract-actions">
+        <a class="btn sec btn-sm" id="ktLinkDex" href="https://dexscreener.com/base/0x340220f219ae1a4edbc25e4eee2abfbf65b0e625" target="_blank" rel="noopener noreferrer">DexScreener ↗</a>
+        <a class="btn sec btn-sm" id="ktLinkGecko" href="https://www.geckoterminal.com/base/tokens/0x340220f219ae1a4edbc25e4eee2abfbf65b0e625" target="_blank" rel="noopener noreferrer">GeckoTerminal ↗</a>
+      </div>
+
+      <div class="kt-h">Pool KFKPoolRewards v2 <span class="small-note">· 0xb0f656902a5bc0391e2478be060acbb2f1c39b03</span></div>
+      <div class="v172-kpis">
+        <div class="v172-kpi"><div class="k">Pool attivo</div><div class="v" id="ktPoolActive">—</div><div class="s" id="ktPoolActiveSub">activated()</div></div>
+        <div class="v172-kpi"><div class="k">Totale in stake</div><div class="v" id="ktStaked">—</div><div class="s">totalStaked()</div></div>
+        <div class="v172-kpi"><div class="k">Premi nel pool</div><div class="v" id="ktRewardPool">—</div><div class="s" id="ktRewardPoolSub">rewardPoolBalance()</div></div>
+        <div class="v172-kpi"><div class="k">KFK al giorno</div><div class="v" id="ktPerDay">—</div><div class="s" id="ktPerDaySub">rewardRatePerSecond() × 86400</div></div>
+        <div class="v172-kpi"><div class="k">Fine periodo</div><div class="v" id="ktPeriodEnd">—</div><div class="s" id="ktPeriodEndSub">periodFinish()</div></div>
+        <div class="v172-kpi"><div class="k">Premi pagati</div><div class="v" id="ktPaid">—</div><div class="s">totalRewardsPaid()</div></div>
+        <div class="v172-kpi"><div class="k">Fee incassate</div><div class="v" id="ktFees">—</div><div class="s" id="ktFeesSub">totalFeesCollected()</div></div>
+        <div class="v172-kpi"><div class="k">Quota referral pagata</div><div class="v" id="ktRefPaid">—</div><div class="s">totalReferralSharesPaid()</div></div>
+      </div>
+
+      <div class="kt-h">Registro referral <span class="small-note">· KFKReferralRegistry 0x44b5…5ca6</span></div>
+      <div class="v172-kpis">
+        <div class="v172-kpi"><div class="k">Membri totali</div><div class="v" id="ktMembers">—</div><div class="s">totalMembers()</div></div>
+        <div class="v172-kpi"><div class="k">Referral diretti di c1</div><div class="v" id="ktC1Refs">—</div><div class="s">directReferrals(c1)</div></div>
+        <div class="v172-kpi"><div class="k">Quota referral</div><div class="v" id="ktRefShare">—</div><div class="s" id="ktRefShareSub">referralShareBps()</div></div>
+      </div>
+
+      <div class="kt-h">Nuove coin sulla KFK Chain <span class="small-note">· da ./kfk-chain.json</span></div>
+      <div class="v172-kpis">
+        <div class="v172-kpi"><div class="k">Altezza blocchi</div><div class="v" id="ktChainHeight">—</div><div class="s" id="ktChainHeightSub">kfk-chain.json</div></div>
+        <div class="v172-kpi"><div class="k">Ultimo blocco</div><div class="v" id="ktChainLast">—</div><div class="s">hash / riferimento</div></div>
+        <div class="v172-kpi"><div class="k">Premio</div><div class="v" id="ktChainReward">—</div><div class="s">premio di blocco</div></div>
+        <div class="v172-kpi"><div class="k">Coin create</div><div class="v" id="ktChainCoins">—</div><div class="s" id="ktChainUpdated">aggiornato: —</div></div>
+      </div>
+      <div class="kt-empty" id="ktChainEmpty">Lettura delle nuove coin in corso…</div>
+      <div class="kt-coins" id="ktChainList" hidden></div>
+    </div>
     <div class="card dd-card" id="directDeployCard" style="margin-bottom:14px;">
       <div class="card-head">
         <h2>Deploy Diretto 1-Clic su Base (senza Remix)</h2>
@@ -5274,19 +5353,33 @@
             <a class="btn sec btn-sm" href="https://basescan.org/address/0x44b5da4ee7a497a25682fe6991b4b6af96785ca6#code" target="_blank" rel="noopener noreferrer">Codice ↗</a>
           </div>
         </div>
-        <div class="v168-contract-item">
+        <div class="v168-contract-item" data-v175d="pool">
           <div class="v168-contract-head">
-            <strong>3. KFKPoolRewards</strong>
-            <span class="pill pending">Standby (activated=false)</span>
+            <strong>3. KFKPoolRewards v2 (ufficiale)</strong>
+            <span class="pill confirmed">Ufficiale v2 · fee 0,50%</span>
           </div>
-          <div class="small-note" style="margin:0;">Pool staking non attiva · Cap iniziale 1.000.000 KFK/wallet, ampliabile dal fondatore fino a 10.000.000 KFK (10% supply) · Collegata a KFKToken ufficiale</div>
-          <code class="v168-contract-addr mono">0xb58547af404eea7f8331a2ce82daa0188df10b31</code>
+          <div class="small-note" style="margin:0;">Nuovo pool ufficiale dal 28/12/2026 · Cap 1.000.000 KFK/wallet · Fee premi 0,50% · Esenzione fee KFKToken attiva · Registro referral collegato · Wallet gestiti da c1</div>
+          <code class="v168-contract-addr mono">0xb0f656902a5bc0391e2478be060acbb2f1c39b03</code>
           <div class="v168-contract-actions">
-            <button class="sec btn-sm" type="button" data-copy-official="0xb58547af404eea7f8331a2ce82daa0188df10b31" data-copy-label="KFKPoolRewards">Copia</button>
-            <a class="btn ok btn-sm" href="https://basescan.org/address/0xb58547af404eea7f8331a2ce82daa0188df10b31" target="_blank" rel="noopener noreferrer">BaseScan ↗</a>
-            <a class="btn sec btn-sm" href="https://basescan.org/address/0xb58547af404eea7f8331a2ce82daa0188df10b31#code" target="_blank" rel="noopener noreferrer">Codice ↗</a>
+            <button class="sec btn-sm" type="button" data-copy-official="0xb0f656902a5bc0391e2478be060acbb2f1c39b03" data-copy-label="KFKPoolRewards v2">Copia</button>
+            <a class="btn ok btn-sm" href="https://basescan.org/address/0xb0f656902a5bc0391e2478be060acbb2f1c39b03" target="_blank" rel="noopener noreferrer">BaseScan ↗</a>
+            <a class="btn sec btn-sm" href="https://basescan.org/address/0xb0f656902a5bc0391e2478be060acbb2f1c39b03#code" target="_blank" rel="noopener noreferrer">Codice ↗</a>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- 1A-BIS. WALLET OPERATIVI · FIRME GUIDATE (V17.7) -->
+    <div class="card" id="kfkWalletOpsLinkCard" style="margin-bottom:14px;">
+      <div class="card-head">
+        <h2>Wallet operativi · firme guidate</h2>
+        <span class="pill">5 passi</span>
+      </div>
+      <p class="small-note" style="margin-top:0;">
+        I 5 passi per attivare i wallet operativi — <strong>1)</strong> gas dal c1, <strong>2)</strong> KFK Nodo e terzo wallet dichiarati «gestiti da c1» sul pool v2, <strong>3)</strong> registrazione referral del KFK Nodo sotto c1 e del terzo wallet sotto il KFK Nodo — si fanno nella pagina dedicata, con un pulsante per ogni firma e lo stato letto on-chain.
+      </p>
+      <div class="v168-contract-actions">
+        <a class="btn ok btn-sm" id="kfkWalletOpsLink" href="wallet-operativi.html" target="_blank" rel="noopener">Apri wallet-operativi.html ↗</a>
       </div>
     </div>
 
@@ -6289,7 +6382,7 @@ contract KFKToken {
   const OFFICIAL_BASE_CONTRACTS = Object.freeze({
     KFKToken: "0x340220f219ae1a4edbc25e4eee2abfbf65b0e625",
     KFKReferralRegistry: "0x44b5da4ee7a497a25682fe6991b4b6af96785ca6",
-    KFKPoolRewards: "0xb58547af404eea7f8331a2ce82daa0188df10b31"
+    KFKPoolRewards: "0xb0f656902a5bc0391e2478be060acbb2f1c39b03"
   });
   const LEGACY_KFK_DEFAULT_PREFIX = "0x8188";
   function isLegacyDefaultContract(addr) {
@@ -13528,7 +13621,8 @@ contract KFKReferralRegistry {
     ["0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf", "cbBTC Ufficiale (Coinbase)"],
     ["0x340220f219ae1a4edbc25e4eee2abfbf65b0e625", "KFKToken Ufficiale (Base Mainnet)"],
     ["0x44b5da4ee7a497a25682fe6991b4b6af96785ca6", "KFKReferralRegistry Ufficiale (Base Mainnet)"],
-    ["0xb58547af404eea7f8331a2ce82daa0188df10b31", "KFKPoolRewards Ufficiale (Base Mainnet)"]
+    ["0xb0f656902a5bc0391e2478be060acbb2f1c39b03", "KFKPoolRewards v2 Ufficiale (Base Mainnet)"],
+    ["0xb58547af404eea7f8331a2ce82daa0188df10b31", "KFKPoolRewards v1 (storico, Base Mainnet)"]
   ]);
 
   function getTrustedTargetLabel(addr, fromAddr = "") {
@@ -20279,6 +20373,10 @@ function v17QrMatrix(text) {
   // ===================== V17.5 · Deploy KFKPoolRewards v2 (nuovo pool ufficiale con wallet gestiti, vecchio storico) =====================
   const V175D_STORE_KEY = "kfk_v175_pool_v2";
   const V175D_OLD_POOL = "0xb58547af404eea7f8331a2ce82daa0188df10b31";
+  // Pool v2 reale su Base Mainnet (deploy 28/12/2026 12:52 UTC, blocco 1798462320): da v17.7 è l'ufficiale fisso.
+  const V175D_OFFICIAL_POOL = "0xb0f656902a5bc0391e2478be060acbb2f1c39b03";
+  const V175D_DEPLOY_TX = "0x404d903f026ae0ebf47d7ee625bc1e4bfd06c9204d11c63e2c0fce0a1b0d9518";
+  const V175D_DEPLOYED_AT = 1798462320000;
   const V175D_TOKEN = "0x340220f219ae1a4edbc25e4eee2abfbf65b0e625";
   const V175D_REGISTRY = "0x44b5da4ee7a497a25682fe6991b4b6af96785ca6";
   const V175D_FOUNDER = "0x1030A11B28Ecf556E80D6A9426B75AF7348297c1";
@@ -20469,7 +20567,10 @@ function v17QrMatrix(text) {
     "785ca6"
   ];
   const V175D_SEL = s => "0x" + s;
-  let v175dState = { officialPool: "", previousPool: V175D_OLD_POOL, deployTx: "", deployPending: false, deployFrom: "", deployChainId: "", deployedAt: 0, exemptTx: "", feeTx: "", managedTx: "", nodeWallet: "", thirdWallet: "", configuredAt: 0, verified: false, feeSynced: false };
+  function v175dDefaults() {
+    return { officialPool: V175D_OFFICIAL_POOL, previousPool: V175D_OLD_POOL, deployTx: V175D_DEPLOY_TX, deployPending: false, deployFrom: V175D_FOUNDER.toLowerCase(), deployChainId: "0x2105", deployedAt: V175D_DEPLOYED_AT, exemptTx: "", feeTx: "", managedTx: "", nodeWallet: "", thirdWallet: "", configuredAt: 0, verified: true, feeSynced: false };
+  }
+  let v175dState = v175dDefaults();
   let v175dChain = { loaded: false, hasCode: false, version: "", token: "", founder: "", registry: "", node: "", cap: null, feeBps: null, exempt: null, managed: null, payout: "", thirdManaged: null, thirdPayout: "", error: "" };
   let v175dBusy = false;
   let v175dRefreshSeq = 0;
@@ -20530,32 +20631,49 @@ function v17QrMatrix(text) {
     return v175dKeccakOk;
   }
   function v175dLoad() {
+    // v17.7 — il pool v2 ufficiale è il default fisso (deploy già verificato on-chain il 28/12/2026).
+    // Il localStorage aggiunge solo dati operativi (wallet nodo/terzo, tx di configurazione) o un eventuale
+    // pool diverso creato dopo: se manca un officialPool valido (o punta ancora al v1 storico), resta il v2.
+    const def = v175dDefaults();
+    v175dState.officialPool = def.officialPool;
+    v175dState.previousPool = def.previousPool;
+    v175dState.deployTx = def.deployTx;
+    v175dState.deployPending = def.deployPending;
+    v175dState.deployFrom = def.deployFrom;
+    v175dState.deployChainId = def.deployChainId;
+    v175dState.deployedAt = def.deployedAt;
+    v175dState.verified = def.verified;
     try {
       const raw = localStorage.getItem(V175D_STORE_KEY);
       if (raw) {
         const o = JSON.parse(raw);
         if (o && typeof o === "object") {
           const okAddr = v => /^0x[a-f0-9]{40}$/i.test(String(v || ""));
-          v175dState.officialPool = okAddr(o.officialPool) ? String(o.officialPool).toLowerCase() : "";
-          v175dState.previousPool = okAddr(o.previousPool) ? String(o.previousPool).toLowerCase() : V175D_OLD_POOL;
-          v175dState.deployTx = typeof o.deployTx === "string" ? o.deployTx : "";
-          v175dState.deployedAt = Number(o.deployedAt) || 0;
-          v175dState.deployPending = Boolean(o.deployPending);
-          v175dState.deployFrom = okAddr(o.deployFrom) ? String(o.deployFrom).toLowerCase() : "";
-          v175dState.deployChainId = typeof o.deployChainId === "string" ? o.deployChainId : "";
+          const storedPool = okAddr(o.officialPool) ? String(o.officialPool).toLowerCase() : "";
+          const storedPoolOk = Boolean(storedPool) && storedPool !== V175D_OLD_POOL.toLowerCase() && storedPool !== V175D_OFFICIAL_POOL.toLowerCase();
+          if (storedPoolOk) {
+            // Un pool diverso dal v2 ufficiale salvato in questo browser (deploy successivo): si usa quello.
+            v175dState.officialPool = storedPool;
+            v175dState.previousPool = okAddr(o.previousPool) ? String(o.previousPool).toLowerCase() : V175D_OLD_POOL;
+            v175dState.deployTx = typeof o.deployTx === "string" ? o.deployTx : v175dState.deployTx;
+            v175dState.deployedAt = Number(o.deployedAt) || v175dState.deployedAt;
+            v175dState.deployPending = Boolean(o.deployPending);
+            v175dState.deployFrom = okAddr(o.deployFrom) ? String(o.deployFrom).toLowerCase() : v175dState.deployFrom;
+            v175dState.deployChainId = typeof o.deployChainId === "string" ? o.deployChainId : v175dState.deployChainId;
+            v175dState.verified = Boolean(o.verified);
+          }
           v175dState.exemptTx = typeof o.exemptTx === "string" ? o.exemptTx : "";
           v175dState.feeTx = typeof o.feeTx === "string" ? o.feeTx : "";
           v175dState.managedTx = typeof o.managedTx === "string" ? o.managedTx : "";
           v175dState.nodeWallet = okAddr(o.nodeWallet) ? String(o.nodeWallet).toLowerCase() : "";
           v175dState.thirdWallet = okAddr(o.thirdWallet) ? String(o.thirdWallet).toLowerCase() : "";
           v175dState.configuredAt = Number(o.configuredAt) || 0;
-          v175dState.verified = Boolean(o.verified);
           v175dState.feeSynced = Boolean(o.feeSynced);
         }
       }
     } catch (e) {}
-    // Fail-closed: localStorage is only a pending hint. Never promote an address to the active pool here.
-    // Promotion is allowed only after v175dVerifyDeployTx() proves tx/receipt/code/getters on Base.
+    // Fail-closed per i pool diversi dal v2: localStorage è solo un'indicazione; un pool salvato viene usato
+    // come ufficiale solo se v175dRefresh() lo conferma on-chain (VERSION 2.0, getter, fee, esenzione).
   }
   function v175dSave() { try { localStorage.setItem(V175D_STORE_KEY, JSON.stringify(v175dState)); } catch (e) {} }
   function v175dIsOfficial() { return Boolean(v175dState.officialPool) && String(v17PoolContract() || "").toLowerCase() === v175dState.officialPool; }
@@ -21408,6 +21526,7 @@ function v17QrMatrix(text) {
 </style>
 <section class="card v176-operational-card" id="v176OperationalCard" hidden>
   <div class="v17-subhead"><h3>Wallet operativi · v17.6</h3><span class="v17-pill" id="v176AccessPill">Accesso verificato</span></div>
+  <p class="small-note" style="margin:2px 0 6px;"><a id="v176WalletOpsLink" href="wallet-operativi.html" target="_blank" rel="noopener" style="color:#7dd3fc;font-weight:700;">Apri la pagina delle firme guidate ↗</a></p>
   <p class="small-note">Area operativa su <strong>Base Mainnet (8453)</strong>. Firma sempre MetaMask: il sito non custodisce chiavi.</p>
   <div class="v176-alert"><strong>Lista locale:</strong> è una comodità modificabile in questo browser, non un’autorizzazione on-chain né una prova di proprietà e non è condivisa tra dispositivi. Solo c1 può aggiungere/rimuovere indirizzi approvati.</div>
   <div class="v176-kvgrid">
@@ -21581,6 +21700,198 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 
 
+</script>
+<script data-kfk-trend="1">
+(function(){
+'use strict';
+// Andamento KROFKRAM: card in sola lettura. Nessuna firma, nessuna chiave, nessuna scrittura on-chain.
+var RPC=['https://base-rpc.publicnode.com','https://mainnet.base.org'];
+var TOKEN='0x340220f219ae1a4edbc25e4eee2abfbf65b0e625';
+var POOL='0xb0f656902a5bc0391e2478be060acbb2f1c39b03';
+var REG='0x44b5da4ee7a497a25682fe6991b4b6af96785ca6';
+var C1='0x1030A11B28Ecf556E80D6A9426B75AF7348297c1';
+var CHAIN_FILE='kfk-chain.json';
+var SEL={supply:'0x18160ddd',balOf:'0x70a08231',feeBps:'0x24a9d853',activated:'0x186601ca',totalStaked:'0x817b1cd2',rewardPool:'0x7a5c08ae',rewardAvail:'0x4223647e',ratePerSec:'0x5d773b2c',periodFinish:'0xebe2b12b',rewardsPaid:'0x74958e35',feesCollected:'0x60c6d8ae',refPaid:'0x2211a297',rewardFeeBps:'0x3d8f5386',totalMembers:'0x76e92559',directRefs:'0x24dd80ae',refShare:'0x47c9bc2d'};
+var state={updatedAt:0,source:'',market:null,chain:null,pool:null,ok:false,error:''};
+var busy=false,seq=0,timer=null;
+
+function $(id){return document.getElementById(id)}
+function low(a){return String(a||'').toLowerCase()}
+function pad(a){return low(a).replace(/^0x/,'').padStart(64,'0')}
+function big(h){if(!h||h==='0x')return null;try{return BigInt(h)}catch(e){return null}}
+function wei(w,dec){if(w===null||w===undefined)return null;var n=Number(w)/(dec===undefined?Math.pow(10,18):dec);return isFinite(n)?n:null}
+function fmt(n,dec){if(n===null||n===undefined||!isFinite(n))return '—';try{return n.toLocaleString('it-IT',{maximumFractionDigits:dec===undefined?2:dec})}catch(e){return String(n)}}
+function kfk(w,dec){var n=wei(w);return n===null?'—':fmt(n,dec)+' KFK'}
+function txt(id,t){var e=$(id);if(e)e.textContent=t}
+function tone(id,dir){var e=$(id);if(!e||!e.classList)return;e.classList.remove('v172-up');e.classList.remove('v172-down');e.classList.remove('v172-flat');if(dir)e.classList.add(dir==='up'?'v172-up':(dir==='down'?'v172-down':'v172-flat'))}
+function short(a){a=String(a||'');return a.length>16?a.slice(0,10)+'…'+a.slice(-6):a}
+function dateIt(ms){try{return new Date(ms).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return '—'}}
+
+function fetchT(url,opts,ms){
+  opts=opts||{};
+  var ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+  var t=null;
+  if(ctl){opts.signal=ctl.signal;t=setTimeout(function(){try{ctl.abort()}catch(e){}},ms||9000)}
+  return fetch(url,opts).then(function(r){if(t)clearTimeout(t);return r},function(e){if(t)clearTimeout(t);throw e});
+}
+function rpcOne(url,method,params){
+  return fetchT(url,{method:'POST',headers:{'content-type':'application/json'},cache:'no-store',body:JSON.stringify({jsonrpc:'2.0',id:1,method:method,params:params||[]})},9000)
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+    .then(function(j){if(j&&j.error)throw new Error((j.error&&j.error.message)||'RPC error');return j.result});
+}
+function rpc(method,params){
+  var i=0;
+  function next(){
+    if(i>=RPC.length)return Promise.reject(new Error('RPC non disponibile'));
+    var u=RPC[i++];
+    return rpcOne(u,method,params).then(function(r){state.source=u;return r},function(){return next()});
+  }
+  return next();
+}
+function call(to,data){return rpc('eth_call',[{to:to,data:data},'latest']).then(function(h){return big(h)},function(){return null})}
+
+function readMarket(){
+  return fetchT('https://api.dexscreener.com/latest/dex/tokens/'+TOKEN,{headers:{Accept:'application/json'},cache:'no-store'},9000)
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+    .then(function(j){
+      var all=(j&&Array.isArray(j.pairs))?j.pairs:[];
+      var base=all.filter(function(p){return p&&low(p.chainId)==='base'});
+      var asBase=base.filter(function(p){return p&&p.baseToken&&low(p.baseToken.address)===low(TOKEN)});
+      if(!asBase.length)return {status:'none'};
+      asBase.sort(function(a,b){return Number(b&&b.liquidity&&b.liquidity.usd||0)-Number(a&&a.liquidity&&a.liquidity.usd||0)});
+      var p=asBase[0];
+      var ch=Number(p.priceChange&&p.priceChange.h24);
+      return {status:'live',priceUsd:Number(p.priceUsd)||null,change24:isFinite(ch)?ch:null,liq:Number(p.liquidity&&p.liquidity.usd)||null,dex:String(p.dexId||''),pair:String(p.pairAddress||''),url:(typeof p.url==='string'&&p.url.indexOf('https://')===0)?p.url:''};
+    })
+    .catch(function(){return {status:'error'}});
+}
+function readChainFile(){
+  return fetchT(CHAIN_FILE,{cache:'no-store'},8000)
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+    .then(function(j){
+      if(!j||typeof j!=='object')throw new Error('formato');
+      return {available:true,updatedAt:(j.updatedAt?String(j.updatedAt):''),height:(Number(j.height)||null),lastBlock:(j.lastBlock!==undefined&&j.lastBlock!==null?String(j.lastBlock):''),reward:(j.reward!==undefined&&j.reward!==null?String(j.reward):''),coins:(Array.isArray(j.coins)?j.coins:[])};
+    })
+    .catch(function(){return {available:false,coins:[]}});
+}
+
+function renderMarket(m){
+  var p=$('ktPrice'),s=$('ktPriceSub');
+  if(m&&m.status==='live'&&m.priceUsd){
+    txt('ktPrice','$'+fmt(m.priceUsd,8));
+    txt('ktPriceSub','Pool '+(m.dex||'DEX')+' su Base'+(m.liq!==null?' · liquidità $'+fmt(m.liq,0):''));
+    if(m.change24!==null){txt('ktChange',(m.change24>0?'+':'')+fmt(m.change24,2)+'%');tone('ktChange',m.change24>0?'up':(m.change24<0?'down':'flat'));txt('ktChangeSub','24h · '+short(m.pair))}
+    else{txt('ktChange','—');tone('ktChange','');txt('ktChangeSub','24h non disponibile')}
+    var lk=$('ktLinkDex');if(lk&&m.url)lk.href=m.url;
+  }else{
+    txt('ktPrice','Non ancora quotato su DEX');
+    txt('ktPriceSub',m&&m.status==='error'?'DexScreener non raggiungibile ora: riprova con «Aggiorna».':'Nessuna pool su Base: il prezzo nascerà con la prima pool.');
+    txt('ktChange','—');tone('ktChange','');txt('ktChangeSub','—');
+  }
+}
+function renderPool(v){
+  var a=v.activated;
+  txt('ktPoolActive',a===null?'—':(a!==0n?'Sì ✓ · attivo':'No · standby'));
+  tone('ktPoolActive',a===null?'':(a!==0n?'up':'down'));
+  txt('ktPoolActiveSub','activated() · KFKPoolRewards v2');
+  txt('ktStaked',kfk(v.totalStaked,2));
+  txt('ktRewardPool',kfk(v.rewardPool,2));
+  txt('ktRewardPoolSub','rewardPoolBalance()'+(v.rewardAvail!==null?' · residuo '+fmt(Number(v.rewardAvail),0)+' wei':''));
+  if(v.rate!==null){var day=wei(v.rate)*86400;txt('ktPerDay',fmt(day,4)+' KFK');txt('ktPerDaySub','al giorno · rewardRatePerSecond()')}
+  else{txt('ktPerDay','—');txt('ktPerDaySub','rewardRatePerSecond()')}
+  if(v.periodFinish){var sec=Number(v.periodFinish);var when=sec*1000;txt('ktPeriodEnd',dateIt(when));txt('ktPeriodEndSub',(when<Date.now()?'periodo scaduto il ':'periodo attivo fino al ')+dateIt(when))}
+  else{txt('ktPeriodEnd','—');txt('ktPeriodEndSub','periodFinish()')}
+  txt('ktPaid',kfk(v.rewardsPaid,4));
+  txt('ktFees',kfk(v.fees,4));
+  txt('ktFeesSub','totalFeesCollected()'+(v.feeBps!==null?' · fee premi '+fmt(Number(v.feeBps)/100,2)+'%':''));
+  txt('ktRefPaid',kfk(v.refPaid,4));
+}
+function renderRegistry(v){
+  txt('ktMembers',v.members===null?'—':fmt(Number(v.members),0));
+  txt('ktC1Refs',v.c1Refs===null?'—':fmt(Number(v.c1Refs),0));
+  txt('ktRefShare',v.share===null?'—':fmt(Number(v.share)/100,2)+'%');
+  var sub=$('ktRefShareSub');if(sub)sub.textContent='referralShareBps()'+(v.share!==null?' = '+v.share+' bps':'');
+}
+function renderChain(c){
+  var box=$('ktChainEmpty'),list=$('ktChainList');
+  var coins=(c&&Array.isArray(c.coins))?c.coins:[];
+  var hasFile=Boolean(c&&c.available);
+  txt('ktChainHeight',(hasFile&&c.height)?fmt(c.height,0):'—');
+  txt('ktChainHeightSub',hasFile?'kfk-chain.json'+(c.updatedAt?' · '+c.updatedAt:''):'kfk-chain.json non ancora pubblicato');
+  txt('ktChainLast',(hasFile&&c.lastBlock)?short(c.lastBlock):'—');
+  txt('ktChainReward',(hasFile&&c.reward)?c.reward:'—');
+  txt('ktChainCoins',coins.length?String(coins.length):'0');
+  txt('ktChainUpdated',hasFile&&c.updatedAt?'aggiornato: '+c.updatedAt:'aggiornato: —');
+  if(list)list.innerHTML='';
+  if(coins.length){
+    if(box)box.hidden=true;
+    if(list){
+      list.hidden=false;
+      coins.forEach(function(cn){
+        var d=document.createElement('div');d.className='kt-coin';
+        var t=document.createElement('b');
+        t.textContent=String((cn&&cn.name)||'Coin')+(cn&&cn.symbol?' ('+cn.symbol+')':'');
+        d.appendChild(t);
+        var l1=document.createElement('div');l1.textContent='creatore: '+short(cn&&cn.creator||'—')+(cn&&cn.createdAt?' · creata il '+cn.createdAt:'');
+        d.appendChild(l1);
+        var l2=document.createElement('div');l2.textContent='blocchi: '+((cn&&cn.blocks!==undefined&&cn.blocks!==null)?String(cn.blocks):'—')+' · supply: '+((cn&&cn.supply!==undefined&&cn.supply!==null)?String(cn.supply):'—');
+        d.appendChild(l2);
+        if(cn&&cn.memo){var l3=document.createElement('div');l3.className='kt-memo';l3.textContent=String(cn.memo);d.appendChild(l3)}
+        list.appendChild(d);
+      });
+    }
+  }else{
+    if(list)list.hidden=true;
+    if(box){
+      box.hidden=false;
+      box.textContent=hasFile
+        ?'Ancora nessuna coin creata sulla KFK Chain. La prima sarà la moneta di prova dei due wallet operativi.'
+        :'Ancora nessuna coin creata sulla KFK Chain. La prima sarà la moneta di prova dei due wallet operativi. (Il file pubblico kfk-chain.json non c\'è ancora: questa sezione si popolerà da sola appena verrà pubblicato.)';
+    }
+  }
+}
+
+function refresh(manual){
+  if(busy)return Promise.resolve(state);
+  busy=true;var my=++seq;
+  var pill=$('kfkTrendPill');if(pill){pill.textContent=manual?'aggiorno…':'lettura…';pill.className='pill'}
+  var jobs=[
+    call(TOKEN,SEL.supply),call(TOKEN,SEL.balOf+pad(C1)),call(TOKEN,SEL.feeBps),
+    call(POOL,SEL.activated),call(POOL,SEL.totalStaked),call(POOL,SEL.rewardPool),call(POOL,SEL.rewardAvail),call(POOL,SEL.ratePerSec),call(POOL,SEL.periodFinish),call(POOL,SEL.rewardsPaid),call(POOL,SEL.feesCollected),call(POOL,SEL.refPaid),call(POOL,SEL.rewardFeeBps),
+    call(REG,SEL.totalMembers),call(REG,SEL.directRefs+pad(C1)),call(REG,SEL.refShare),
+    readMarket(),readChainFile()
+  ];
+  return Promise.all(jobs).then(function(r){
+    if(my!==seq)return state;
+    var v={activated:r[3],totalStaked:r[4],rewardPool:r[5],rewardAvail:r[6],rate:r[7],periodFinish:r[8],rewardsPaid:r[9],fees:r[10],refPaid:r[11],feeBps:r[12],members:r[13],c1Refs:r[14],share:r[15]};
+    state.pool=v;state.market=r[16];state.chain=r[17];state.updatedAt=Date.now();state.ok=true;state.error='';
+    txt('ktSupply',r[0]===null?'—':fmt(wei(r[0]),0)+' KFK');
+    txt('ktC1',kfk(r[1],2));
+    if(r[2]!==null){txt('ktFee',fmt(Number(r[2])/100,2)+'%');txt('ktFeeSub','KFKToken.feeBps() = '+r[2].toString()+' bps')}
+    else{txt('ktFee','—');txt('ktFeeSub','KFKToken.feeBps()')}
+    renderMarket(state.market);renderPool(v);renderRegistry(v);renderChain(state.chain);
+    var host=state.source?state.source.replace(/^https?:\/\//,''):'—';
+    txt('kfkTrendUpdated','Aggiornato: '+dateIt(state.updatedAt)+' · RPC '+host+' · prossimo aggiornamento automatico tra 60 s');
+    var p=$('kfkTrendPill');if(p){p.textContent='aggiornato '+new Date(state.updatedAt).toLocaleTimeString('it-IT');p.className='pill confirmed'}
+    return state;
+  }).catch(function(e){
+    state.error=(e&&e.message)||String(e);
+    var p=$('kfkTrendPill');if(p){p.textContent='lettura non riuscita';p.className='pill pending'}
+    txt('kfkTrendUpdated','Lettura non riuscita ora ('+state.error+'): riprova con «Aggiorna».');
+    return state;
+  }).then(function(st){busy=false;return st});
+}
+
+function start(){
+  var b=$('kfkTrendBtnRefresh');
+  if(b)b.onclick=function(){refresh(true)};
+  refresh(false);
+  if(timer)clearInterval(timer);
+  timer=setInterval(function(){if(!document.hidden)refresh(false)},60000);
+}
+window.__KFK_TREND__={version:'v1',refresh:refresh,state:function(){return JSON.parse(JSON.stringify(state,(k,v)=>typeof v==='bigint'?v.toString():v))}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
 </script>
 </body>
 </html>

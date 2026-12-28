@@ -47,6 +47,9 @@ small,.mut{color:var(--mut)}
 .accbox{display:flex;flex-direction:column;gap:3px}
 .accbox .lbl{font-size:.74rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 .accbox .val{font-size:.9rem;font-weight:700}
+#accAddr{word-break:break-all;line-height:1.35;font-size:.95rem}
+#accSign{font-size:.84rem;line-height:1.4}
+.btn.mini{min-height:40px;padding:8px 12px;font-size:.86rem;margin-top:6px}
 .note{font-size:.8rem;color:var(--mut);line-height:1.45;margin-top:6px}
 .banner{border:1px solid rgba(245,158,11,.55);background:rgba(245,158,11,.1);color:#fde68a;border-radius:12px;padding:10px 12px;font-size:.86rem;margin:10px 0;display:none}
 .banner.show{display:block}
@@ -60,6 +63,28 @@ a{color:var(--acc)}
 .nextbox .nt{font-size:1rem;font-weight:800;margin:2px 0 3px}
 .nextbox .nw{font-size:.84rem;color:var(--gold);font-weight:700}
 .ver{font-size:.72rem;color:var(--mut)}
+.help{border-color:rgba(56,189,248,.4)}
+.help.hi{border-color:rgba(245,158,11,.75);background:rgba(245,158,11,.07);box-shadow:0 0 0 1px rgba(245,158,11,.25) inset}
+.help ol.helpsteps{margin:4px 0 6px;padding-left:20px;font-size:.85rem;line-height:1.5}
+.help ol.helpsteps li{margin:3px 0}
+.help .need{font-size:.84rem;font-weight:700;color:var(--gold);margin-top:6px;line-height:1.4}
+.accsw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 4px}
+.accbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:74px;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-family:inherit;font-size:.9rem;font-weight:800;cursor:pointer}
+.accbtn .an{font-size:.9rem;line-height:1.15;text-align:center}
+.accbtn .aa{font-size:.66rem;font-weight:500;color:var(--mut);word-break:break-all;text-align:center}
+.accbtn .dot{font-size:.62rem;font-weight:700;color:var(--mut);margin-top:2px}
+.accbtn.linked{border-color:rgba(56,189,248,.55)}
+.accbtn.linked .dot{color:#7dd3fc}
+.accbtn.on{border-color:#22c55e;background:rgba(34,197,94,.18);box-shadow:0 0 0 1px rgba(34,197,94,.4) inset}
+.accbtn.on .aa{color:#bbf7d0}
+.accbtn.on .dot{color:#86efac}
+.modal{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(2,6,23,.86);display:flex;align-items:center;justify-content:center;padding:14px;z-index:99}
+.modal[hidden]{display:none}
+.modal-box{background:var(--card);border:1px solid rgba(245,158,11,.6);border-radius:14px;padding:14px;max-width:520px;width:100%}
+.modal-box h3{margin:0 0 6px;font-size:.98rem;color:#fde68a}
+.modal-box p{margin:0 0 8px;font-size:.86rem;line-height:1.45;white-space:pre-line}
+.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modal-actions .btn{margin-top:0}
 </style>
 </head>
 <body>
@@ -67,7 +92,7 @@ a{color:var(--acc)}
 <div class="top">
   <div>
     <h1>KROFKRAM · Wallet operativi</h1>
-    <small>Firme guidate su Base Mainnet · pool v2 · <span class="ver" id="ver">v3</span></small>
+    <small>Firme guidate su Base Mainnet · pool v2 · <span class="ver" id="ver">v6</span></small>
   </div>
   <span class="pill" id="netPill">rete…</span>
 </div>
@@ -78,13 +103,39 @@ a{color:var(--acc)}
 <section class="card">
   <div class="top"><h2>Conto collegato</h2><span class="pill" id="accPill">—</span></div>
   <div class="accbox">
-    <span class="lbl">Indirizzo attivo in MetaMask</span>
+    <span class="lbl">Indirizzo del conto in consultazione</span>
     <span class="val mono" id="accAddr">non collegato</span>
+    <button class="btn mini" id="btnCopyAcc" type="button">Copia indirizzo</button>
     <span class="lbl" style="margin-top:4px">Ruolo</span>
     <span class="val" id="accRole">—</span>
+    <span class="lbl" style="margin-top:4px">Stato on-chain</span>
+    <span class="val" id="accMeta">—</span>
+    <span class="lbl" style="margin-top:4px">Firma</span>
+    <span class="val" id="accSign">—</span>
   </div>
+  <div class="accsw" id="accSwitch" role="group" aria-label="Scegli il conto con cui firmare">
+    <button class="accbtn" type="button" id="accBtnC1" data-acc="c1" aria-pressed="false"><span class="an">c1</span><span class="aa mono">0x1030…97c1</span><span class="dot" id="accDotC1">—</span></button>
+    <button class="accbtn" type="button" id="accBtnNodo" data-acc="nodo" aria-pressed="false"><span class="an">KFK Nodo</span><span class="aa mono">0x5649…71d6</span><span class="dot" id="accDotNodo">—</span></button>
+    <button class="accbtn" type="button" id="accBtnTerzo" data-acc="terzo" aria-pressed="false"><span class="an">Terzo wallet</span><span class="aa mono">0x6c7c…a38b</span><span class="dot" id="accDotTerzo">—</span></button>
+  </div>
+  <div class="note">Tocca un conto per consultarlo: qui sopra compaiono indirizzo completo, ruolo e stato on-chain, anche se quel conto non è collegato. Se il conto è collegato diventa anche quello attivo per firmare; se non lo è, tocca di nuovo il pulsante per aprirlo in MetaMask e spuntarlo.</div>
   <button class="btn acc" id="btnConnect" type="button">Collega MetaMask</button>
-  <div class="note">Per cambiare conto: in MetaMask tocca il nome dell'account in alto e scegli quello indicato. Poi torna qui: la pagina riparte da sola.</div>
+  <button class="btn" id="btnConnectAll" type="button">Collega i 3 conti</button>
+  <div class="note">Se un conto non è tra quelli collegati, «Collega i 3 conti» apre la finestrella di MetaMask una volta sola: spunta c1, KFK Nodo e Terzo wallet e conferma, così lo switch funziona per tutti e tre.</div>
+</section>
+
+<section class="card help" id="switchHelp">
+  <div class="top"><h2>Se il conto non è quello giusto</h2><span class="pill" id="switchHelpPill">sempre valido</span></div>
+  <p style="font-size:.86rem;margin:2px 0 4px">Prima prova i <strong>3 pulsanti</strong> qui sopra (c1 · KFK Nodo · Terzo wallet): scelgono il conto della firma senza uscire dalla pagina. Se il conto che ti serve non compare o MetaMask non lo accetta, allora:</p>
+  <ol class="helpsteps">
+    <li>Esci dal browser e torna alla schermata principale di MetaMask.</li>
+    <li>Tocca in alto il nome o l'icona dell'account e scegli <strong>KFK Nodo (Account 2)</strong> per il passo 4, oppure il <strong>terzo wallet (Account 3)</strong> per il passo 5.</li>
+    <li>Riapri il browser (Esplora) e la scheda wallet-operativi.html.</li>
+    <li>La pagina legge il nuovo conto e riparte.</li>
+  </ol>
+  <button class="btn acc" id="btnReload" type="button">Ho cambiato conto: rileggi</button>
+  <div class="need" id="helpNeed"></div>
+  <div class="note">Nel browser interno di MetaMask Android il nome dell'account non si può toccare: se i 3 pulsanti non bastano (per esempio MetaMask rifiuta la firma perché nel wallet è attivo un altro conto), si esce dal browser e si cambia conto dalla schermata principale di MetaMask, come ai punti 1-4.</div>
 </section>
 
 <div class="nextbox" id="nextBox">
@@ -133,6 +184,17 @@ a{color:var(--acc)}
   </details>
 </section>
 
+<div class="modal" id="warnModal" hidden>
+  <div class="modal-box">
+    <h3 id="warnTitle">Attenzione</h3>
+    <p id="warnText"></p>
+    <div class="modal-actions">
+      <button class="btn" id="warnCancel" type="button">Annulla</button>
+      <button class="btn ok" id="warnOk" type="button">Continua lo stesso</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function(){
 'use strict';
@@ -153,7 +215,10 @@ var SEL={
   managedWallet:'0x84c1b83f', payoutAddress:'0xa5e7aae1', payoutOf:'0x6da61d1e',
   register:'0x4420e486', setManagedWallet:'0xa47c9f40', setPayoutAddress:'0x33ea51a8'
 };
-var S={account:'',chainId:'',eth:{},kfk:{},member:{},ref:{},managed:{},payout:{},payoutAddr:{},busy:false,loaded:false,auto:false,waitSwitch:false};
+// account = conto attivo per firmare (sempre e solo un conto collegato a MetaMask)
+// view = conto in consultazione (quello mostrato nella card: può essere anche non collegato)
+var S={account:'',view:'',viewPinned:false,accounts:[],manual:false,chainId:'',eth:{},kfk:{},member:{},ref:{},managed:{},payout:{},payoutAddr:{},busy:false,loaded:false,auto:false,waitSwitch:false};
+var ACCT_KEY='kfk_wo_acct_v1';
 
 function $(id){return document.getElementById(id)}
 function low(a){return String(a||'').toLowerCase()}
@@ -182,12 +247,34 @@ function status(msg,cls){
 
 function isMetaMask(){return !!(window.ethereum&&typeof window.ethereum.request==='function')}
 
+// ---------------- Switch interno sui 3 conti (c1 / KFK Nodo / Terzo wallet) ----------------
+function validAccounts(accs){return (Array.isArray(accs)?accs:[]).filter(function(a){return /^0x[a-fA-F0-9]{40}$/.test(String(a||''))})}
+function inList(list,a){for(var i=0;i<list.length;i++){if(same(list[i],a))return list[i]}return ''}
+function findInAccounts(a){return inList(validAccounts(S.accounts),a)}
+function savedAccount(){try{return low(localStorage.getItem(ACCT_KEY)||'')}catch(e){return ''}}
+function saveAccount(a){try{if(a)localStorage.setItem(ACCT_KEY,low(a))}catch(e){}}
+function accountForRole(r){return r==='c1'?CFG.c1:(r==='nodo'?CFG.nodo:(r==='terzo'?CFG.terzo:''))}
+function btnName(r){return r==='c1'?'c1':(r==='nodo'?'KFK Nodo':(r==='terzo'?'Terzo wallet':''))}
+// Ordine di scelta: conto del passo in sospeso (se collegato) → ultimo scelto salvato (se ancora collegato) → accounts[0].
+// keepManual=true: se l'utente ha appena toccato un pulsante, quel conto resta (finché è collegato).
+function pickAccount(accs,keepManual){
+  var list=validAccounts(accs);
+  if(!list.length)return '';
+  if(keepManual&&S.manual&&S.account){var keep=inList(list,S.account);if(keep)return keep}
+  if(S.loaded){
+    var nx=null;try{nx=pending()[0]}catch(e){}
+    if(nx){for(var i=0;i<list.length;i++){if(roleOf(list[i])===nx.who)return list[i]}}
+  }
+  var sv=savedAccount();
+  if(sv){for(var j=0;j<list.length;j++){if(low(list[j])===sv)return list[j]}}
+  return list[0];
+}
 function refreshAccount(){
-  if(!isMetaMask()){S.account='';S.chainId='';render();return Promise.resolve()}
+  if(!isMetaMask()){S.account='';S.accounts=[];S.chainId='';render();return Promise.resolve()}
   return Promise.all([
     window.ethereum.request({method:'eth_accounts'}).catch(function(){return []}),
     window.ethereum.request({method:'eth_chainId'}).catch(function(){return ''})
-  ]).then(function(r){S.account=(r[0]&&r[0][0])||'';S.chainId=r[1]||'';render()});
+  ]).then(function(r){S.accounts=validAccounts(r[0]);S.account=pickAccount(S.accounts,true);S.chainId=r[1]||'';render()});
 }
 
 function readState(){
@@ -202,7 +289,11 @@ function readState(){
     jobs.push(ethCall(CFG.pool,SEL.payoutOf+padAddr(a)).then(function(v){S.payout[a]=addrFromWord(v)}).catch(function(){if(S.payout[a]===undefined)S.payout[a]=''}));
     jobs.push(ethCall(CFG.pool,SEL.payoutAddress+padAddr(a)).then(function(v){S.payoutAddr[a]=addrFromWord(v)}).catch(function(){if(S.payoutAddr[a]===undefined)S.payoutAddr[a]=''}));
   });
-  return Promise.all(jobs).then(function(){S.loaded=true;render()});
+  return Promise.all(jobs).then(function(){
+    S.loaded=true;
+    var pick=pickAccount(S.accounts,true);if(pick&&pick!==S.account)S.account=pick;
+    render();
+  });
 }
 
 function roleOf(a){
@@ -258,14 +349,17 @@ function steps(){
 function pending(){return steps().filter(function(s){return !s.done})}
 
 function render(){
-  var r=roleOf(S.account);
-  $('accAddr').textContent=S.account||'non collegato';
-  $('accRole').textContent=roleLabel(r);
+  if(!S.viewPinned||!S.view)S.view=S.account||'';
+  var r=roleOf(S.account),rv=roleOf(S.view),vLinked=Boolean(S.view&&findInAccounts(S.view));
+  $('accAddr').textContent=S.view||'non collegato';
+  $('accRole').textContent=roleLabel(rv);
   var ap=$('accPill');
+  var rn=rv==='c1'?'c1':(rv==='nodo'?'KFK Nodo':(rv==='terzo'?'Terzo':''));
   if(!isMetaMask()){ap.textContent='fuori MetaMask';ap.className='pill warn'}
-  else if(!S.account){ap.textContent='da collegare';ap.className='pill warn'}
-  else if(r==='altro'){ap.textContent='conto non previsto';ap.className='pill warn'}
-  else{ap.textContent=r==='c1'?'c1 ✓':(r==='nodo'?'KFK Nodo ✓':'Terzo ✓');ap.className='pill ok'}
+  else if(!S.view){ap.textContent='da collegare';ap.className='pill warn'}
+  else if(rv==='altro'){ap.textContent='conto non previsto';ap.className='pill warn'}
+  else if(!vLinked){ap.textContent=rn+' · solo consultazione';ap.className='pill warn'}
+  else{ap.textContent=rn+' ✓';ap.className='pill ok'}
   $('btnConnect').style.display=(isMetaMask()&&!S.account)?'block':'none';
   $('noEth').className='banner'+(isMetaMask()?'':' show');
   $('openMM').style.display=isMetaMask()?'none':'block';
@@ -292,6 +386,16 @@ function render(){
   $('c1Meta').textContent=meta(CFG.c1);
   $('nodoMeta').textContent=meta(CFG.nodo);
   $('terzoMeta').textContent=meta(CFG.terzo);
+  if($('accMeta'))$('accMeta').textContent=S.view?(S.loaded?meta(S.view):'lettura…'):'—';
+  if($('accSign')){
+    var sg;
+    if(!S.view)sg='—';
+    else if(!isMetaMask())sg='solo consultazione — apri questa pagina nel browser di MetaMask per collegare il conto e firmare';
+    else if(!vLinked)sg='solo consultazione — per firmare con questo conto serve collegarlo in MetaMask (tocca di nuovo il suo pulsante)';
+    else if(same(S.account,S.view))sg='attivo per firmare ✓';
+    else sg='collegato · ora la firma usa '+short(S.account)+(S.account?' ('+roleLabel(roleOf(S.account)).split(' ')[0]+')':'');
+    $('accSign').textContent=sg;
+  }
 
   var list=steps(),done=list.filter(function(s){return s.done}).length;
   $('progPill').textContent=done+'/'+list.length+' fatti';
@@ -329,6 +433,21 @@ function render(){
     var p=document.createElement('p');p.textContent=st.desc;div.appendChild(p);
     host.appendChild(div);
   });
+  var ROLES=['c1','nodo','terzo'],BID={c1:'accBtnC1',nodo:'accBtnNodo',terzo:'accBtnTerzo'},DID={c1:'accDotC1',nodo:'accDotNodo',terzo:'accDotTerzo'};
+  var allLinked=true;
+  ROLES.forEach(function(rl){
+    var b=$(BID[rl]),d=$(DID[rl]),ad=accountForRole(rl),linked=Boolean(findInAccounts(ad)),on=same(S.view,ad);
+    if(!linked)allLinked=false;
+    if(b){b.className='accbtn'+(on?' on':'')+(linked?' linked':'');b.setAttribute('aria-pressed',on?'true':'false')}
+    if(d)d.textContent=linked?(on?'✓ in uso':'collegato'):'da collegare';
+  });
+  var bca=$('btnConnectAll');
+  if(bca){bca.style.display=isMetaMask()?'block':'none';bca.textContent=allLinked?'Collega i 3 conti ✓ (già collegati)':'Collega i 3 conti'}
+  var wrong=Boolean(isMetaMask()&&S.account&&nx&&roleOf(S.account)!==nx.who);
+  var hb=$('switchHelp'),hp=$('switchHelpPill'),hn=$('helpNeed');
+  if(hb){hb.className='card help'+(wrong?' hi':'')}
+  if(hp){hp.textContent=wrong?'conto da cambiare':'sempre valido';hp.className='pill'+(wrong?' warn':'')}
+  if(hn){hn.textContent=wrong?('Ora in MetaMask hai '+roleLabel(r)+'. Per il passo '+nx.n+' ('+nx.short+') serve '+whoShort(nx.who)+'.'):(nx?'Prossimo passo: n. '+nx.n+' con '+whoShort(nx.who)+'.':'')}
   if(S.loaded&&done===list.length){status('Tutti i passi sono completati: KFK Nodo e terzo wallet sono registrati, tutti e due gestiti da c1.','ok')}
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -358,13 +477,49 @@ function waitReceipt(hash){
   });
 }
 
+// Conto attivo nel provider: in MetaMask mobile è il primo di eth_accounts (quello selezionato nel wallet).
+function providerAccountNow(){
+  if(!isMetaMask())return Promise.resolve('');
+  return window.ethereum.request({method:'eth_accounts'}).then(function(a){return (a&&a[0])||''}).catch(function(){return ''});
+}
+var warnResolve=null;
+function askConfirm(title,text,okLabel){
+  return new Promise(function(res){
+    warnResolve=res;
+    $('warnTitle').textContent=title;
+    $('warnText').textContent=text;
+    $('warnOk').textContent=okLabel||'Continua lo stesso';
+    $('warnModal').hidden=false;
+  });
+}
+function closeWarn(v){
+  $('warnModal').hidden=true;
+  if(warnResolve){var r=warnResolve;warnResolve=null;r(v)}
+}
+$('warnCancel').onclick=function(){closeWarn(false)};
+$('warnOk').onclick=function(){closeWarn(true)};
+// Prima di eth_sendTransaction: se l'account attivo in MetaMask non è S.account, chiede conferma con un avviso chiaro.
+function confirmProviderFrom(label){
+  return providerAccountNow().then(function(prov){
+    if(same(prov,S.account))return true;
+    if(!prov){status('Nessun conto attivo in MetaMask: apri MetaMask, sbloccalo e riprova.','err');return false}
+    var mine=roleOf(S.account),theirs=roleOf(prov);
+    var msg='Sto per firmare «'+label+'» con '+(mine?roleLabel(mine):S.account)+' ('+S.account+').\nMa in MetaMask ora è attivo '+(theirs?roleLabel(theirs):'un altro conto')+' ('+prov+'): la firma potrebbe partire da questo conto oppure essere rifiutata.\n\nTocca «Continua lo stesso» solo se vuoi provare con '+short(prov)+'; altrimenti «Annulla», scegli il conto giusto con i 3 pulsanti (o dalla schermata wallet di MetaMask) e riprova.';
+    return askConfirm('Attenzione: in MetaMask è attivo un altro conto',msg,'Continua lo stesso');
+  }).catch(function(){return true});
+}
 function send(label,to,data,value){
+  if(!findInAccounts(S.account))return Promise.reject(new Error('Il conto scelto per firmare ('+(S.account||'nessuno')+') non è collegato a questa pagina: per firmare collegalo in MetaMask.'));
   return ensureChain().then(function(){
+    return confirmProviderFrom(label);
+  }).then(function(ok){
+    if(!ok)throw new Error('Firma annullata: in MetaMask è attivo un altro conto. Scegli il conto giusto e riprova.');
     return window.ethereum.request({method:'eth_sendTransaction',params:[{from:S.account,to:to,data:data,value:value||'0x0'}]});
   }).then(function(hash){
     status(label+': transazione inviata, attendo la conferma…\n'+hash,'warn');
     return waitReceipt(hash).then(function(rc){
       if(rc.status==='0x0')throw new Error('Transazione fallita on-chain: '+hash);
+      if(rc.from&&!same(rc.from,S.account))throw new Error('MetaMask ha firmato da '+rc.from+' invece che da '+S.account+': transazione non valida per questo passo, non proseguo.');
       return readState().then(function(){return true});
     });
   });
@@ -373,6 +528,9 @@ function send(label,to,data,value){
 function runGas(){
   var targets=[CFG.nodo,CFG.terzo].filter(function(a){return S.eth[a]<BigInt(CFG.gasDoneWei)});
   return ensureChain().then(function(){
+    return confirmProviderFrom('Invio gas a '+targets.map(short).join(' e '));
+  }).then(function(ok){
+    if(!ok)throw new Error('Invio gas annullato: in MetaMask è attivo un altro conto. Scegli il conto giusto e riprova.');
     var i=0;
     function next(){
       if(i>=targets.length)return readState().then(function(){return true});
@@ -380,7 +538,11 @@ function runGas(){
       status('Invio 0,0001 ETH a '+short(a)+': conferma in MetaMask…','warn');
       return window.ethereum.request({method:'eth_sendTransaction',params:[{from:S.account,to:a,value:CFG.gasWei}]})
         .then(function(h){status('Inviato a '+short(a)+', attendo la conferma…','warn');return waitReceipt(h)})
-        .then(function(rc){if(rc.status==='0x0')throw new Error('Invio fallito verso '+short(a));return next()});
+        .then(function(rc){
+          if(rc.status==='0x0')throw new Error('Invio fallito verso '+short(a));
+          if(rc.from&&!same(rc.from,S.account))throw new Error('MetaMask ha firmato da '+rc.from+' invece che da '+S.account+': invio gas non valido, non proseguo.');
+          return next();
+        });
     }
     return next();
   });
@@ -391,7 +553,13 @@ function runNext(){
   var nx=pending()[0];
   if(!nx){render();return Promise.resolve()}
   if(!isMetaMask()){status('Apri questa pagina dentro il browser di MetaMask.','warn');return Promise.resolve()}
-  if(roleOf(S.account)!==nx.who){status('Per questo passo serve '+whoShort(nx.who)+': in MetaMask tocca il nome dell\'account in alto e scegli quel conto, poi torna qui.','warn');return Promise.resolve()}
+  // la firma usa solo un conto collegato e corrispondente al passo
+  if(roleOf(S.account)!==nx.who&&!S.manual){
+    var needAcc=findInAccounts(accountForRole(nx.who));
+    if(needAcc){S.account=needAcc;S.view=needAcc;S.viewPinned=false;S.manual=false;saveAccount(S.account);render()}
+  }
+  if(!findInAccounts(S.account)){status('Per firmare serve un conto collegato a questa pagina. Tocca il pulsante «'+btnName(nx.who)+'» qui sopra e, nella finestrella di MetaMask, spunta '+whoShort(nx.who)+' e conferma.','err');return Promise.resolve()}
+  if(roleOf(S.account)!==nx.who){status('Per questo passo serve '+whoShort(nx.who)+': ora la firma è sul conto '+short(S.account)+'. Tocca il pulsante «'+btnName(nx.who)+'» qui sopra'+(findInAccounts(accountForRole(nx.who))?' (è già collegato: lo seleziono io)':' e collegalo in MetaMask')+'.','warn');return Promise.resolve()}
   if(S.chainId!==CFG.chainHex){status('Sei su un\'altra rete: passa a Base in MetaMask.','warn');return Promise.resolve()}
   if(nx.blocked){status('Attenzione: '+whoShort(nx.who)+' risulta già registrato con un altro referrer. Fermati e scrivimi: non forzo nulla.','err');return Promise.resolve()}
   S.busy=true;S.auto=true;render();
@@ -407,8 +575,17 @@ function runNext(){
       S.busy=false;
       return new Promise(function(r){setTimeout(r,700)}).then(function(){return runNext()});
     }
+    var nextAddr=accountForRole(after.who);
+    if(nextAddr&&findInAccounts(nextAddr)){
+      // il conto del passo successivo è già tra quelli collegati: lo seleziono da solo e la sequenza continua
+      S.account=findInAccounts(nextAddr);S.view=S.account;S.viewPinned=false;S.manual=false;saveAccount(S.account);S.waitSwitch=true;
+      S.busy=false;
+      status('Passo fatto ✓ ('+nx.short+'). Ora serve '+whoShort(after.who)+': lo seleziono io e vado avanti col passo '+after.n+'.','ok');
+      render();
+      return new Promise(function(r){setTimeout(r,900)}).then(function(){return runNext()});
+    }
     S.waitSwitch=true;
-    status('Fatto ✓ ('+nx.short+').\nOra in MetaMask passa a '+whoShort(after.who)+' (tocca il nome dell\'account in alto e scegli quel conto). Appena cambi conto riparte da solo, oppure tocca di nuovo "Esegui tutto in sequenza".','ok');
+    status('Fatto ✓ ('+nx.short+').\nOra serve '+whoShort(after.who)+': non è tra i conti collegati a questa pagina. Tocca due volte il suo pulsante qui sopra («'+btnName(after.who)+'»): la prima per vederlo, la seconda per aprirlo in MetaMask e spuntarlo. Oppure cambia conto dalla schermata wallet di MetaMask. Appena il conto è quello giusto riparte da solo.','ok');
     S.busy=false;S.auto=false;render();
   }).catch(function(e){
     var m=(e&&e.message)||String(e);
@@ -428,16 +605,92 @@ $('btnSwitch').onclick=function(){
 };
 $('btnConnect').onclick=function(){
   if(!isMetaMask())return;
-  window.ethereum.request({method:'eth_requestAccounts'}).then(function(acc){
-    S.account=acc&&acc[0]||'';return window.ethereum.request({method:'eth_chainId'});
-  }).then(function(c){S.chainId=c||'';render();return readState()}).catch(function(e){status('Collegamento non riuscito: '+((e&&e.message)||e),'err')});
+  window.ethereum.request({method:'eth_requestAccounts'}).then(function(){
+    return refreshAccount();
+  }).then(function(){return readState()}).then(function(){maybeResume()}).catch(function(e){status('Collegamento non riuscito: '+((e&&e.message)||e),'err')});
+};
+function onPickRole(rl){
+  var want=accountForRole(rl);
+  if(!want)return;
+  if(!isMetaMask()){S.view=want;S.viewPinned=true;render();status('Stai consultando '+whoShort(rl)+': '+want+'.\nApri questa pagina nel browser di MetaMask per collegare il conto e firmare.','warn');return}
+  if(S.busy){status('Attendi: una firma è già in corso.','warn');return}
+  var linked=findInAccounts(want);
+  if(linked){
+    S.view=linked;S.viewPinned=true;S.account=linked;S.manual=true;saveAccount(S.account);S.waitSwitch=true;render();
+    status('Conto selezionato per la firma: '+whoShort(rl)+' ('+linked+'). Rileggo lo stato on-chain…','ok');
+    readState().then(function(){maybeResume()}).catch(function(){});
+    return;
+  }
+  // conto non collegato: si mostra lo stesso (indirizzo, ruolo, stato on-chain) senza toccare il conto che firma
+  var already=same(S.view,want)&&S.viewPinned;
+  S.view=want;S.viewPinned=true;render();
+  if(!already){
+    status('Stai consultando '+whoShort(rl)+': '+want+'.\nQuesto conto non è collegato a questa pagina: per firmare con questo conto serve collegarlo in MetaMask. Tocca di nuovo il pulsante «'+btnName(rl)+'» (oppure «Collega i 3 conti») per aprire la finestrella e spuntarlo.\nLa firma resta su '+(S.account?whoShort(roleOf(S.account)):'nessun conto')+'.','warn');
+    return;
+  }
+  status('Apro la finestrella di MetaMask: spunta '+whoShort(rl)+' ('+want+') e conferma…','warn');
+  window.ethereum.request({method:'eth_requestAccounts'}).then(function(){
+    return refreshAccount();
+  }).then(function(){
+    if(findInAccounts(want)){
+      S.view=want;S.viewPinned=true;S.account=findInAccounts(want);S.manual=true;saveAccount(S.account);S.waitSwitch=true;render();
+      return readState().then(function(){maybeResume()});
+    }
+    status('Nella finestrella di MetaMask spunta il conto '+whoShort(rl)+' ('+want+') e conferma: non risulta ancora tra i conti collegati a questa pagina.','warn');
+  }).catch(function(e){
+    var m=(e&&e.message)||String(e);
+    if(/denied|rejected|cancel/i.test(m))m='Finestrella chiusa senza conferma.';
+    status('Collegamento non riuscito: '+m+'\nNella finestrella di MetaMask spunta '+whoShort(rl)+' ('+want+') e conferma.','warn');
+  });
+}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);
+  return new Promise(function(res,rej){
+    try{var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');document.body.removeChild(ta);ok?res():rej(new Error('copia non riuscita'))}catch(e){rej(e)}
+  });
+}
+$('btnCopyAcc').onclick=function(){
+  var a=S.view||'';
+  if(!a){status('Nessun indirizzo da copiare: tocca uno dei 3 conti.','warn');return}
+  copyText(a).then(function(){status('Indirizzo copiato: '+a,'ok')}).catch(function(){status('Copia non riuscita: l\'indirizzo è '+a,'warn')});
+};
+$('accBtnC1').onclick=function(){onPickRole('c1')};
+$('accBtnNodo').onclick=function(){onPickRole('nodo')};
+$('accBtnTerzo').onclick=function(){onPickRole('terzo')};
+$('btnConnectAll').onclick=function(){
+  if(!isMetaMask()){status('Apri questa pagina dentro il browser di MetaMask.','warn');return}
+  status('Apro la finestrella di MetaMask: spunta tutti e tre i conti (c1, KFK Nodo, Terzo wallet) e conferma…','warn');
+  window.ethereum.request({method:'eth_requestAccounts'}).then(function(){
+    return refreshAccount();
+  }).then(function(){
+    var l=validAccounts(S.accounts),names=l.map(function(a){return whoShort(roleOf(a))||short(a)});
+    if(!l.length){status('Nessun conto collegato: nella finestrella di MetaMask spunta c1, KFK Nodo e Terzo wallet e conferma.','warn');return}
+    status('Conti collegati ('+l.length+'): '+names.join(', ')+'.'+(l.length<3?' Se ne manca qualcuno, riprova «Collega i 3 conti» e spunta tutti e tre nella finestrella.':' Ora tocca il pulsante del conto che ti serve: lo switch funziona senza uscire dalla pagina.'),l.length>=3?'ok':'warn');
+    return readState().then(function(){maybeResume()});
+  }).catch(function(e){
+    var m=(e&&e.message)||String(e);
+    if(/denied|rejected|cancel/i.test(m))m='Finestrella chiusa senza conferma.';
+    status('Collegamento non riuscito: '+m,'warn');
+  });
 };
 $('btnRefresh').onclick=function(){status('');readState()};
+$('btnReload').onclick=function(){
+  if(!isMetaMask()){status('Apri questa pagina dentro il browser di MetaMask.','warn');return}
+  status('Rileggo il conto attivo e lo stato on-chain…','warn');
+  refreshAccount().then(function(){return readState()}).then(function(){
+    maybeResume();
+    var nx=pending()[0],r=roleOf(S.account);
+    if(!nx){status('Tutti i passi sono completati ✓','ok');return}
+    if(S.busy||S.auto)return;
+    if(r===nx.who){status('Conto giusto: ora in MetaMask hai '+roleLabel(r)+'. Premi «Esegui tutto in sequenza» per il passo '+nx.n+'.','ok')}
+    else{status('Conto letto: '+(S.account?roleLabel(r):'nessun conto')+'. Per il passo '+nx.n+' ('+nx.short+') serve '+whoShort(nx.who)+': cambia conto come indicato sopra e tocca di nuovo «Ho cambiato conto: rileggi».','warn')}
+  }).catch(function(e){status('Rilettura non riuscita: '+((e&&e.message)||e),'err')});
+};
 
 if(isMetaMask()){
   try{
     window.ethereum.on('accountsChanged',function(acc){
-      S.account=acc&&acc[0]||'';render();
+      S.accounts=validAccounts(acc);S.account=pickAccount(S.accounts,true);render();
       readState().then(function(){maybeResume()});
     });
     window.ethereum.on('chainChanged',function(c){S.chainId=c||'';render()});
@@ -448,6 +701,13 @@ function maybeResume(){
   if(!S.waitSwitch||S.busy||!isMetaMask())return;
   var nx=pending()[0];
   if(!nx){S.waitSwitch=false;return}
+  // se il conto è stato scelto a mano con i 3 pulsanti, la scelta resta: non lo cambio io
+  if(S.manual&&roleOf(S.account)!==nx.who)return;
+  if(roleOf(S.account)!==nx.who){
+    var want=accountForRole(nx.who);
+    if(!want||!findInAccounts(want))return;
+    S.account=findInAccounts(want);S.view=S.account;S.viewPinned=false;S.manual=false;saveAccount(S.account);render();
+  }
   if(roleOf(S.account)===nx.who&&S.chainId===CFG.chainHex){S.waitSwitch=false;runNext()}
 }
 document.addEventListener('visibilitychange',function(){if(!document.hidden){refreshAccount().then(function(){return readState()}).then(maybeResume).catch(function(){})}});
