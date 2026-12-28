@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KROFKRAM · Wallet operativi — firme guidate</title>
+<style>
+:root{--bg:#070b14;--card:#0e1626;--card2:#121c2f;--line:#1f2c44;--txt:#e7eefb;--mut:#8ea3c2;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--acc:#38bdf8;--gold:#f5c451}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:14px 12px 40px;max-width:680px;margin:0 auto}
+h1{font-size:1.15rem;margin:0 0 2px}
+h2{font-size:1rem;margin:0 0 6px}
+h3{font-size:.95rem;margin:0 0 4px}
+p{margin:0 0 8px;line-height:1.42}
+small,.mut{color:var(--mut)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 13px 11px;margin:10px 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.74rem;font-weight:700;border:1px solid var(--line);background:var(--card2);color:var(--mut);white-space:nowrap}
+.pill.ok{color:#bbf7d0;border-color:rgba(34,197,94,.55);background:rgba(34,197,94,.12)}
+.pill.warn{color:#fde68a;border-color:rgba(245,158,11,.55);background:rgba(245,158,11,.12)}
+.pill.err{color:#fecaca;border-color:rgba(239,68,68,.55);background:rgba(239,68,68,.12)}
+.pill.acc{color:#bae6fd;border-color:rgba(56,189,248,.55);background:rgba(56,189,248,.12)}
+.btn{display:block;width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:.98rem;font-weight:700;cursor:pointer;margin-top:8px;text-align:center;text-decoration:none}
+.btn.ok{background:#166534;border-color:#22c55e;color:#f0fdf4}
+.btn.acc{background:#0c4a6e;border-color:#38bdf8;color:#f0f9ff}
+.btn.gold{background:#4a3a12;border-color:#f5c451;color:#fff7df}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-row{display:flex;gap:8px}
+.btn-row .btn{flex:1}
+.step{border:1px solid var(--line);border-radius:14px;padding:12px;margin:9px 0;background:var(--card)}
+.step.done{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.06)}
+.step.current{border-color:rgba(245,196,81,.65);background:rgba(245,196,81,.06)}
+.step.off{opacity:.72}
+.step-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--card2);border:1px solid var(--line);font-weight:800;font-size:.82rem;margin-right:7px}
+.step.done .step-num{background:#166534;border-color:#22c55e}
+.who{font-size:.82rem;color:var(--gold);font-weight:700;margin:2px 0 4px}
+.wrow{display:flex;flex-direction:column;gap:2px;padding:8px 9px;border:1px solid var(--line);border-radius:10px;background:rgba(2,8,23,.35);margin:6px 0}
+.wrow .wname{font-weight:700;font-size:.88rem}
+.wrow .wmeta{font-size:.8rem;color:var(--mut);line-height:1.45}
+.status{font-size:.86rem;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);display:none;line-height:1.4}
+.status.show{display:block}
+.status.ok{border-color:rgba(34,197,94,.55);color:#bbf7d0;background:rgba(34,197,94,.1)}
+.status.warn{border-color:rgba(245,158,11,.55);color:#fde68a;background:rgba(245,158,11,.1)}
+.status.err{border-color:rgba(239,68,68,.55);color:#fecaca;background:rgba(239,68,68,.1)}
+.accbox{display:flex;flex-direction:column;gap:3px}
+.accbox .lbl{font-size:.74rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.accbox .val{font-size:.9rem;font-weight:700}
+.note{font-size:.8rem;color:var(--mut);line-height:1.45;margin-top:6px}
+.banner{border:1px solid rgba(245,158,11,.55);background:rgba(245,158,11,.1);color:#fde68a;border-radius:12px;padding:10px 12px;font-size:.86rem;margin:10px 0;display:none}
+.banner.show{display:block}
+.prog{height:8px;border-radius:999px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin-top:6px}
+.prog>i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#38bdf8);width:0%}
+details{margin-top:6px}
+summary{cursor:pointer;font-size:.82rem;color:var(--mut)}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>
+    <h1>KROFKRAM · Wallet operativi</h1>
+    <small>Firme guidate su Base Mainnet · pool v2</small>
+  </div>
+  <span class="pill" id="netPill">rete…</span>
+</div>
+
+<div class="banner" id="noEth">Stai aprendo questa pagina fuori dal browser di MetaMask. Per firmare aprila dentro MetaMask: tocca il pulsante qui sotto.</div>
+<a class="btn gold" id="openMM" href="https://metamask.app.link/dapp/krofkram.github.io/wallet-operativi.html" target="_blank" rel="noopener" style="display:none">Apri in MetaMask</a>
+
+<section class="card">
+  <div class="top"><h2>Conto collegato</h2><span class="pill" id="accPill">—</span></div>
+  <div class="accbox">
+    <span class="lbl">Indirizzo attivo in MetaMask</span>
+    <span class="val mono" id="accAddr">non collegato</span>
+    <span class="lbl" style="margin-top:4px">Ruolo</span>
+    <span class="val" id="accRole">—</span>
+  </div>
+  <button class="btn acc" id="btnConnect" type="button">Collega MetaMask</button>
+  <div class="note" id="accHint">Per cambiare conto: in MetaMask tocca il nome dell'account in alto e scegli l'account che serve per il passo. Poi torna qui: la pagina si aggiorna da sola.</div>
+</section>
+
+<section class="card">
+  <div class="top"><h2>Stato on-chain</h2><span class="pill" id="progPill">0/5</span></div>
+  <div class="prog"><i id="progBar"></i></div>
+  <div class="wrow" id="rowC1">
+    <span class="wname">c1 · fondatore <span class="mono" id="c1Short"></span></span>
+    <span class="wmeta" id="c1Meta">lettura…</span>
+  </div>
+  <div class="wrow" id="rowNodo">
+    <span class="wname">KFK Nodo <span class="mono" id="nodoShort"></span></span>
+    <span class="wmeta" id="nodoMeta">lettura…</span>
+  </div>
+  <div class="wrow" id="rowTerzo">
+    <span class="wname">Terzo wallet <span class="mono" id="terzoShort"></span></span>
+    <span class="wmeta" id="terzoMeta">lettura…</span>
+  </div>
+  <button class="btn" id="btnRefresh" type="button">Aggiorna stato on-chain</button>
+</section>
+
+<div class="status" id="status"></div>
+
+<section id="steps"></section>
+
+<section class="card">
+  <h2>Cosa succede dopo</h2>
+  <p class="small">Con questi cinque passi: il KFK Nodo è il referral diretto di c1 (prima linea) ed è "gestito da c1" nel pool v2, quindi può fare stake ma ogni sua uscita arriva a c1. Il terzo wallet è referral del KFK Nodo (seconda linea) e incassa su c1. Dopo si passa allo stake di prova con i KFK inviati da c1.</p>
+  <details>
+    <summary>Dettagli tecnici (per verifica su Basescan)</summary>
+    <p class="mono" style="font-size:.76rem;margin-top:6px">
+      KFKToken: 0x340220f219ae1a4edbc25e4eee2abfbf65b0e625<br>
+      KFKReferralRegistry: 0x44b5da4ee7a497a25682fe6991b4b6af96785ca6<br>
+      KFKPoolRewards v2: 0xb0f656902a5bc0391e2478be060acbb2f1c39b03<br>
+      c1: 0x1030A11B28Ecf556E80D6A9426B75AF7348297c1<br>
+      KFK Nodo: 0x56497a3377c237e242a66df185be7c7cfa1471d6<br>
+      Terzo wallet: 0x6c7c6bf1ccf37679f8bdc2b0db2d38b93e96a38b
+    </p>
+  </details>
+</section>
+
+<script>
+(function(){
+'use strict';
+var CFG={
+  chainHex:'0x2105',
+  rpc:'https://base-rpc.publicnode.com',
+  c1:'0x1030A11B28Ecf556E80D6A9426B75AF7348297c1',
+  nodo:'0x56497a3377c237e242a66df185be7c7cfa1471d6',
+  terzo:'0x6c7c6bf1ccf37679f8bdc2b0db2d38b93e96a38b',
+  token:'0x340220f219ae1a4edbc25e4eee2abfbf65b0e625',
+  registry:'0x44b5da4ee7a497a25682fe6991b4b6af96785ca6',
+  pool:'0xb0f656902a5bc0391e2478be060acbb2f1c39b03',
+  gasWei:'0x5af3107a4000', // 0.0001 ETH
+  gasDoneWei:50000000000000 // 0.00005 ETH: se c'e' almeno questo, gas gia' presente
+};
+var SEL={
+  balanceOf:'0x70a08231', memberId:'0x39106821', referrerOf:'0xd21cacdf',
+  managedWallet:'0x84c1b83f', payoutAddress:'0xa5e7aae1', payoutOf:'0x6da61d1e',
+  register:'0x4420e486', setManagedWallet:'0xa47c9f40', setPayoutAddress:'0x33ea51a8'
+};
+var S={account:'',chainId:'',eth:{},kfk:{},member:{},ref:{},managed:{},payout:{},payoutAddr:{},busy:false,loaded:false};
+
+function $(id){return document.getElementById(id)}
+function low(a){return String(a||'').toLowerCase()}
+function same(a,b){return low(a)===low(b)}
+function short(a){a=String(a||'');return a.length>12?a.slice(0,6)+'…'+a.slice(-4):a}
+function padAddr(a){return low(a).replace(/^0x/,'').padStart(64,'0')}
+function padUint(n){var h=BigInt(n).toString(16);return h.padStart(64,'0')}
+function hexToBig(h){if(!h||h==='0x')return 0n;try{return BigInt(h)}catch(e){return 0n}}
+function fmtEth(w){var v=Number(w)/1e18;return v===0?'0':v.toFixed(6).replace(/0+$/,'').replace(/\.$/,'')+' ETH'}
+function fmtKfk(w){var v=Number(w)/1e18;if(v===0)return '0 KFK';return v.toLocaleString('it-IT',{maximumFractionDigits:4})+' KFK'}
+function addrFromWord(h){if(!h||h.length<66)return '0x0000000000000000000000000000000000000000';return '0x'+h.slice(26,66)}
+function addrEq(a,b){return same(a,b)&&!/^0x0{40}$/.test(low(a))}
+
+var rpcId=1;
+function rpc(method,params){
+  return fetch(CFG.rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:rpcId++,method:method,params:params||[]})})
+    .then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error.message||'RPC error');return j.result});
+}
+function ethCall(to,data){return rpc('eth_call',[{to:to,data:data},'latest'])}
+
+function status(msg,cls){
+  var el=$('status');
+  if(!msg){el.className='status';el.textContent='';return}
+  el.className='status show '+(cls||'');el.textContent=msg;
+}
+
+function isMetaMask(){return !!(window.ethereum&&typeof window.ethereum.request==='function')}
+
+function refreshAccount(){
+  if(!isMetaMask()){S.account='';S.chainId='';render();return Promise.resolve()}
+  return Promise.all([
+    window.ethereum.request({method:'eth_accounts'}).catch(function(){return []}),
+    window.ethereum.request({method:'eth_chainId'}).catch(function(){return ''})
+  ]).then(function(r){S.account=(r[0]&&r[0][0])||'';S.chainId=r[1]||'';render()});
+}
+
+function readState(){
+  var addrs=[CFG.c1,CFG.nodo,CFG.terzo];
+  var jobs=[];
+  addrs.forEach(function(a){
+    jobs.push(rpc('eth_getBalance',[a,'latest']).then(function(v){S.eth[a]=hexToBig(v)}).catch(function(){S.eth[a]=0n}));
+    jobs.push(ethCall(CFG.token,SEL.balanceOf+padAddr(a)).then(function(v){S.kfk[a]=hexToBig(v)}).catch(function(){S.kfk[a]=0n}));
+    jobs.push(ethCall(CFG.registry,SEL.memberId+padAddr(a)).then(function(v){S.member[a]=Number(hexToBig(v))}).catch(function(){S.member[a]=-1}));
+    jobs.push(ethCall(CFG.registry,SEL.referrerOf+padAddr(a)).then(function(v){S.ref[a]=addrFromWord(v)}).catch(function(){S.ref[a]=''}));
+    jobs.push(ethCall(CFG.pool,SEL.managedWallet+padAddr(a)).then(function(v){S.managed[a]=hexToBig(v)!==0n}).catch(function(){S.managed[a]=null}));
+    jobs.push(ethCall(CFG.pool,SEL.payoutOf+padAddr(a)).then(function(v){S.payout[a]=addrFromWord(v)}).catch(function(){S.payout[a]=''}));
+    jobs.push(ethCall(CFG.pool,SEL.payoutAddress+padAddr(a)).then(function(v){S.payoutAddr[a]=addrFromWord(v)}).catch(function(){S.payoutAddr[a]=''}));
+  });
+  return Promise.all(jobs).then(function(){S.loaded=true;render()});
+}
+
+function roleOf(a){
+  if(!a)return '';
+  if(same(a,CFG.c1))return 'c1';
+  if(same(a,CFG.nodo))return 'nodo';
+  if(same(a,CFG.terzo))return 'terzo';
+  return 'altro';
+}
+function roleLabel(r){
+  if(r==='c1')return 'c1 · fondatore (Imported Account 1)';
+  if(r==='nodo')return 'KFK Nodo (Account 2)';
+  if(r==='terzo')return 'Terzo wallet (Account 3)';
+  if(r==='altro')return 'Conto non previsto';
+  return '—';
+}
+
+function steps(){
+  var n=CFG.nodo,t=CFG.terzo,c=CFG.c1;
+  var gasNodo=S.eth[n]>=BigInt(CFG.gasDoneWei), gasTerzo=S.eth[t]>=BigInt(CFG.gasDoneWei);
+  var regNodo=S.member[n]>0 && addrEq(S.ref[n],c);
+  var regNodoAny=S.member[n]>0;
+  var managedNodo=S.managed[n]===true && addrEq(S.payout[n],c);
+  var regTerzo=S.member[t]>0 && addrEq(S.ref[t],n);
+  var regTerzoAny=S.member[t]>0;
+  var payoutTerzo=addrEq(S.payout[t],c);
+  return [
+    {id:'gas',n:1,title:'Manda il gas dal c1 ai due wallet nuovi',who:'c1',
+     desc:'Un solo tocco: c1 invia 0,0001 ETH al KFK Nodo e 0,0001 ETH al terzo wallet. Bastano per tutte le firme di questa pagina.',
+     done:gasNodo&&gasTerzo,
+     can:function(){return !S.busy && !(gasNodo&&gasTerzo)},
+     why:function(){if(gasNodo&&gasTerzo)return 'Gas già presente su tutti e due i wallet.';return ''},
+     run:runGas},
+    {id:'regNodo',n:2,title:'Registra il KFK Nodo come referral di c1',who:'nodo',
+     desc:'Dal conto KFK Nodo (Account 2): register(c1) su KFKReferralRegistry. Diventa membro #2, prima linea di c1.',
+     done:regNodo,
+     can:function(){return !S.busy && !regNodoAny && S.eth[n]>0n},
+     why:function(){if(regNodoAny&&!regNodo)return 'Questo wallet è già registrato con un altro referrer: fermati e segnalalo.';if(S.eth[n]===0n)return 'Serve prima il gas (passo 1).';return ''},
+     run:function(){return send('register(c1)',CFG.registry,SEL.register+padAddr(c),'0x0')}},
+    {id:'managed',n:3,title:'Dichiara il KFK Nodo "gestito da c1"',who:'c1',
+     desc:'Dal c1: setManagedWallet(nodo, true) su KFKPoolRewards v2. Il nodo può fare stake, ma ogni uscita (claim, withdraw, quota referral) va solo a c1 e nessuno con la sua chiave può cambiare l\'incasso.',
+     done:managedNodo,
+     can:function(){return !S.busy && !managedNodo && regNodo},
+     why:function(){if(!regNodo)return 'Prima completa il passo 2 (registrazione del KFK Nodo).';return ''},
+     run:function(){return send('setManagedWallet(nodo, true)',CFG.pool,SEL.setManagedWallet+padAddr(n)+padUint(1),'0x0')}},
+    {id:'regTerzo',n:4,title:'Registra il terzo wallet come referral del KFK Nodo',who:'terzo',
+     desc:'Dal terzo wallet (Account 3): register(nodo) su KFKReferralRegistry. Diventa membro #3, seconda linea (referral del nodo).',
+     done:regTerzo,
+     can:function(){return !S.busy && !regTerzoAny && regNodo && S.eth[t]>0n},
+     why:function(){if(regTerzoAny&&!regTerzo)return 'Questo wallet è già registrato con un altro referrer: fermati e segnalalo.';if(!regNodo)return 'Prima completa il passo 2 (registrazione del KFK Nodo).';if(S.eth[t]===0n)return 'Serve prima il gas (passo 1).';return ''},
+     run:function(){return send('register(nodo)',CFG.registry,SEL.register+padAddr(n),'0x0')}},
+    {id:'payoutTerzo',n:5,title:'Imposta l\'incasso del terzo wallet verso c1',who:'terzo',
+     desc:'Dal terzo wallet: setPayoutAddress(c1) su KFKPoolRewards v2. Da qui in poi ogni suo incasso (premi, capitale) arriva a c1.',
+     done:payoutTerzo,
+     can:function(){return !S.busy && !payoutTerzo && regTerzo && S.eth[t]>0n},
+     why:function(){if(!regTerzo)return 'Prima completa il passo 4 (registrazione del terzo wallet).';if(S.eth[t]===0n)return 'Serve prima il gas (passo 1).';return ''},
+     run:function(){return send('setPayoutAddress(c1)',CFG.pool,SEL.setPayoutAddress+padAddr(c),'0x0')}}
+  ];
+}
+
+function render(){
+  var r=roleOf(S.account);
+  $('accAddr').textContent=S.account||'non collegato';
+  $('accRole').textContent=roleLabel(r);
+  var ap=$('accPill');
+  if(!isMetaMask()){ap.textContent='fuori MetaMask';ap.className='pill warn'}
+  else if(!S.account){ap.textContent='da collegare';ap.className='pill warn'}
+  else if(r==='altro'){ap.textContent='conto non previsto';ap.className='pill warn'}
+  else{ap.textContent=r==='c1'?'c1 ✓':(r==='nodo'?'KFK Nodo ✓':'Terzo ✓');ap.className='pill ok'}
+  $('btnConnect').style.display=(isMetaMask()&&!S.account)?'block':'none';
+  $('noEth').className='banner'+(isMetaMask()?'':' show');
+  $('openMM').style.display=isMetaMask()?'none':'block';
+  var np=$('netPill');
+  if(!isMetaMask()){np.textContent='rete —';np.className='pill'}
+  else if(!S.chainId){np.textContent='rete ?';np.className='pill warn'}
+  else if(S.chainId===CFG.chainHex){np.textContent='Base ✓';np.className='pill ok'}
+  else{np.textContent='rete sbagliata';np.className='pill err'}
+
+  $('c1Short').textContent='('+short(CFG.c1)+')';
+  $('nodoShort').textContent='('+short(CFG.nodo)+')';
+  $('terzoShort').textContent='('+short(CFG.terzo)+')';
+  function meta(a){
+    if(!S.loaded)return 'lettura…';
+    var p=[];
+    p.push(fmtEth(S.eth[a]||0n));
+    p.push(fmtKfk(S.kfk[a]||0n));
+    if(S.member[a]>0)p.push('membro #'+S.member[a]+(S.ref[a]&&!/^0x0{40}$/.test(low(S.ref[a]))?' · referral '+short(S.ref[a]):' · origine'));
+    else if(S.member[a]===0)p.push('non registrato nel referral');
+    if(S.managed[a]===true)p.push('gestito da c1 · incasso '+short(S.payout[a]));
+    else if(S.managed[a]===false){var pa=S.payoutAddr[a];p.push(addrEq(S.payout[a],a)?'incasso: se stesso':'incasso: '+short(S.payout[a]))}
+    return p.join(' · ');
+  }
+  $('c1Meta').textContent=meta(CFG.c1);
+  $('nodoMeta').textContent=meta(CFG.nodo);
+  $('terzoMeta').textContent=meta(CFG.terzo);
+
+  var list=steps(),done=list.filter(function(s){return s.done}).length;
+  $('progPill').textContent=done+'/'+list.length+' fatti';
+  $('progBar').style.width=Math.round(done/list.length*100)+'%';
+
+  var host=$('steps');host.innerHTML='';
+  list.forEach(function(st){
+    var div=document.createElement('div');
+    div.className='step '+(st.done?'done':'')+(st.can()&&r===st.who?' current':'');
+    var head=document.createElement('div');head.className='step-head';
+    var left=document.createElement('div');
+    left.innerHTML='<span class="step-num">'+(st.done?'✓':st.n)+'</span><strong>'+esc(st.title)+'</strong>';
+    var pill=document.createElement('span');
+    pill.className='pill '+(st.done?'ok':'warn');pill.textContent=st.done?'Fatto':'Da fare';
+    head.appendChild(left);head.appendChild(pill);div.appendChild(head);
+    var who=document.createElement('div');who.className='who';who.textContent='Da fare dal conto: '+roleLabel(st.who);div.appendChild(who);
+    var p=document.createElement('p');p.style.fontSize='.86rem';p.textContent=st.desc;div.appendChild(p);
+    if(!st.done){
+      var b=document.createElement('button');b.type='button';b.className='btn ok';b.textContent='Esegui questo passo con MetaMask';
+      var canRun=st.can()&&r===st.who&&S.chainId===CFG.chainHex;
+      b.disabled=!canRun;
+      b.onclick=function(){st.run()};
+      div.appendChild(b);
+      var h=document.createElement('div');h.className='note';
+      if(r!==st.who){h.textContent='Questo passo lo fa '+roleLabel(st.who)+'. In MetaMask passa a quel conto, poi torna qui.'}
+      else if(S.chainId!==CFG.chainHex){h.textContent='Sei su un\'altra rete: passa a Base in MetaMask.'}
+      else{var w=st.why();h.textContent=w||'Conto giusto: puoi firmare.'}
+      div.appendChild(h);
+    }
+    host.appendChild(div);
+  });
+  if(S.loaded&&done===list.length){status('Tutti i passi sono completati: KFK Nodo e terzo wallet sono registrati, il nodo è gestito da c1 e il terzo incassa su c1.','ok')}
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+function ensureChain(){
+  if(!isMetaMask())return Promise.reject(new Error('Apri la pagina nel browser di MetaMask.'));
+  return window.ethereum.request({method:'eth_chainId'}).then(function(cid){
+    S.chainId=cid;
+    if(cid===CFG.chainHex)return;
+    return window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:CFG.chainHex}]}).then(function(){
+      return window.ethereum.request({method:'eth_chainId'}).then(function(c){S.chainId=c;render();if(c!==CFG.chainHex)throw new Error('Rete non cambiata: seleziona Base in MetaMask.')});
+    });
+  });
+}
+
+function waitReceipt(hash){
+  var tries=0;
+  return new Promise(function(resolve,reject){
+    (function loop(){
+      rpc('eth_getTransactionReceipt',[hash]).then(function(rc){
+        if(rc&&rc.blockNumber)return resolve(rc);
+        tries++;
+        if(tries>90)return reject(new Error('Ricevuta non arrivata in tempo: controlla su Basescan.'));
+        setTimeout(loop,2000);
+      }).catch(function(){tries++;if(tries>90)return reject(new Error('Rete lenta: controlla su Basescan.'));setTimeout(loop,2500)});
+    })();
+  });
+}
+
+function send(label,to,data,value){
+  if(S.busy)return;
+  S.busy=true;render();
+  status(label+': conferma nella finestra di MetaMask…','warn');
+  return ensureChain().then(function(){
+    return window.ethereum.request({method:'eth_sendTransaction',params:[{from:S.account,to:to,data:data,value:value||'0x0'}]});
+  }).then(function(hash){
+    status(label+': transazione inviata, attendo la conferma…\n'+hash,'warn');
+    return waitReceipt(hash).then(function(rc){
+      if(rc.status==='0x0')throw new Error('Transazione fallita on-chain: '+hash);
+      status(label+': fatto ✓ ('+short(hash)+')','ok');
+      return readState();
+    });
+  }).catch(function(e){
+    var m=(e&&e.message)||String(e);
+    if(/denied|rejected|cancel/i.test(m))m='Firma annullata in MetaMask.';
+    status(label+': '+m,'err');
+  }).then(function(){S.busy=false;render()});
+}
+
+function runGas(){
+  if(S.busy)return;
+  S.busy=true;render();
+  status('Invio del gas dal c1 ai due wallet…','warn');
+  var targets=[CFG.nodo,CFG.terzo].filter(function(a){return S.eth[a]<BigInt(CFG.gasDoneWei)});
+  ensureChain().then(function(){
+    var i=0;
+    function next(){
+      if(i>=targets.length){status('Gas inviato a tutti e due i wallet ✓','ok');return readState()}
+      var a=targets[i++];
+      status('Invio 0,0001 ETH a '+short(a)+': conferma in MetaMask…','warn');
+      return window.ethereum.request({method:'eth_sendTransaction',params:[{from:S.account,to:a,value:CFG.gasWei}]})
+        .then(function(h){status('Inviato a '+short(a)+', attendo la conferma…','warn');return waitReceipt(h)})
+        .then(function(rc){if(rc.status==='0x0')throw new Error('Invio fallito verso '+short(a));return next()});
+    }
+    return next();
+  }).then(function(){
+    S.busy=false;render();readState();
+  }).catch(function(e){
+    var m=(e&&e.message)||String(e);
+    if(/denied|rejected|cancel/i.test(m))m='Firma annullata in MetaMask.';
+    status('Gas: '+m,'err');S.busy=false;render();readState();
+  });
+}
+
+$('btnConnect').onclick=function(){
+  if(!isMetaMask())return;
+  window.ethereum.request({method:'eth_requestAccounts'}).then(function(acc){
+    S.account=acc&&acc[0]||'';return window.ethereum.request({method:'eth_chainId'});
+  }).then(function(c){S.chainId=c||'';render();return readState()}).catch(function(e){status('Collegamento non riuscito: '+((e&&e.message)||e),'err')});
+};
+$('btnRefresh').onclick=function(){status('');readState()};
+
+if(isMetaMask()){
+  try{
+    window.ethereum.on('accountsChanged',function(acc){S.account=acc&&acc[0]||'';status('');render();readState()});
+    window.ethereum.on('chainChanged',function(c){S.chainId=c||'';render()});
+  }catch(e){}
+}
+refreshAccount().then(function(){return readState()}).catch(function(){render()});
+setInterval(function(){if(!S.busy&&!document.hidden)readState().catch(function(){})},20000);
+})();
+</script>
+</body>
+</html>
