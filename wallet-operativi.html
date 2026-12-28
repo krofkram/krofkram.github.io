@@ -85,6 +85,14 @@ a{color:var(--acc)}
 .modal-box p{margin:0 0 8px;font-size:.86rem;line-height:1.45;white-space:pre-line}
 .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .modal-actions .btn{margin-top:0}
+.lbl{font-size:.74rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+input.num{display:block;width:100%;min-height:48px;margin:4px 0 2px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:1.05rem;font-weight:800;font-family:inherit}
+.wbox{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:10px 0;background:var(--card2)}
+.wbox-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 2px}
+.wk{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wk .val{font-size:.9rem;font-weight:800;word-break:break-word}
+#provNote{margin-top:6px}
 </style>
 </head>
 <body>
@@ -92,7 +100,7 @@ a{color:var(--acc)}
 <div class="top">
   <div>
     <h1>KROFKRAM · Wallet operativi</h1>
-    <small>Firme guidate su Base Mainnet · pool v2 · <span class="ver" id="ver">v6</span></small>
+    <small>Firme guidate su Base Mainnet · pool v2 · <span class="ver" id="ver">v7</span></small>
   </div>
   <span class="pill" id="netPill">rete…</span>
 </div>
@@ -136,6 +144,7 @@ a{color:var(--acc)}
   <button class="btn acc" id="btnReload" type="button">Ho cambiato conto: rileggi</button>
   <div class="need" id="helpNeed"></div>
   <div class="note">Nel browser interno di MetaMask Android il nome dell'account non si può toccare: se i 3 pulsanti non bastano (per esempio MetaMask rifiuta la firma perché nel wallet è attivo un altro conto), si esce dal browser e si cambia conto dalla schermata principale di MetaMask, come ai punti 1-4.</div>
+  <div class="note">Da v7 la pagina non blocca più la firma con l'avviso «in MetaMask è attivo un altro conto»: se MetaMask firma da un conto diverso da quello scelto, la transazione viene fermata subito dopo (controllo sulla ricevuta) e non si prosegue.</div>
 </section>
 
 <div class="nextbox" id="nextBox">
@@ -144,6 +153,7 @@ a{color:var(--acc)}
   <div class="nw" id="nextWho">—</div>
   <button class="btn ok big" id="btnNext" type="button" disabled>Esegui tutto in sequenza</button>
   <button class="btn acc" id="btnSwitch" type="button" style="display:none">Scegli il conto in MetaMask</button>
+  <div class="note" id="provNote" style="display:none"></div>
 </div>
 
 <div class="status" id="status"></div>
@@ -168,9 +178,46 @@ a{color:var(--acc)}
 
 <section id="steps"></section>
 
+<section class="card" id="stakeCard">
+  <div class="top"><h2>Stake di prova e restake</h2><span class="pill" id="stakePill">0/4 fatti</span></div>
+  <p style="font-size:.86rem;margin:2px 0 6px">Dopo i 5 passi: <strong>c1 manda i KFK di prova</strong> ai due wallet, poi ognuno fa <strong>approve</strong> + <strong>stake</strong> sul pool v2 (entra in stake tutto il saldo del wallet). Valgono gli stessi <strong>3 pulsanti</strong> qui sopra e lo stesso pulsante <strong>«Esegui tutto in sequenza»</strong>.</p>
+  <label class="lbl" for="stakeAmount">Importo di prova per ogni wallet (KFK)</label>
+  <input class="num" id="stakeAmount" type="number" inputmode="decimal" min="1" step="1" value="100" autocomplete="off">
+  <div class="note" id="stakeAmountNote">—</div>
+  <div class="prog"><i id="stakeBar"></i></div>
+  <div id="stakeSteps"></div>
+</section>
+
+<section class="card" id="restakeCard">
+  <div class="top"><h2>Premi e «Claim e rimetti in stake»</h2><span class="pill" id="restakePill">lettura…</span></div>
+  <p style="font-size:.86rem;margin:2px 0 8px">Per i wallet gestiti da c1 il claim manda il netto a <strong>c1</strong> (payoutOf = c1): quindi il «rimetti in stake» lo fa c1. Un tocco esegue: <strong>1)</strong> claim dal wallet, <strong>2)</strong> c1 invia al wallet il netto arrivato, <strong>3)</strong> il wallet fa approve + stake. La fee dello 0,5% e la quota referral restano a c1.</p>
+  <div class="wbox" id="boxNodo">
+    <div class="wbox-head"><span class="wname">KFK Nodo (Account 2) <span class="mono">0x5649…71d6</span></span><span class="pill" id="nodoRestakePill">lettura…</span></div>
+    <div class="wgrid">
+      <div class="wk"><span class="lbl">KFK nel wallet</span><span class="val" id="nodoKfk">—</span></div>
+      <div class="wk"><span class="lbl">In stake</span><span class="val" id="nodoStaked">—</span></div>
+      <div class="wk"><span class="lbl">Premi maturati</span><span class="val" id="nodoEarned">—</span></div>
+    </div>
+    <button class="btn ok" id="btnRestakeNodo" type="button" disabled>Claim e rimetti in stake</button>
+    <div class="note" id="nodoRestakeNote">—</div>
+  </div>
+  <div class="wbox" id="boxTerzo">
+    <div class="wbox-head"><span class="wname">Terzo wallet (Account 3) <span class="mono">0x6c7c…a38b</span></span><span class="pill" id="terzoRestakePill">lettura…</span></div>
+    <div class="wgrid">
+      <div class="wk"><span class="lbl">KFK nel wallet</span><span class="val" id="terzoKfk">—</span></div>
+      <div class="wk"><span class="lbl">In stake</span><span class="val" id="terzoStaked">—</span></div>
+      <div class="wk"><span class="lbl">Premi maturati</span><span class="val" id="terzoEarned">—</span></div>
+    </div>
+    <button class="btn ok" id="btnRestakeTerzo" type="button" disabled>Claim e rimetti in stake</button>
+    <div class="note" id="terzoRestakeNote">—</div>
+  </div>
+  <div class="note">I premi si accumulano ogni secondo finché c'è stake e il pool ha premi. Il restake si fa con un tocco quando vuoi: il pulsante si attiva da solo appena c'è qualcosa da incassare.</div>
+</section>
+
 <section class="card">
   <h2>Cosa succede dopo</h2>
   <p class="small">Con questi cinque passi: il KFK Nodo è il referral diretto di c1 (prima linea) ed è "gestito da c1" nel pool v2; il terzo wallet è referral del KFK Nodo (seconda linea) ed è anch'esso "gestito da c1". Così tutti e due possono fare stake ma ogni uscita arriva a c1. Dopo si passa allo stake di prova con i KFK inviati da c1.</p>
+  <p class="small">Nella card «Stake di prova e restake»: c1 manda i KFK di prova, poi ogni wallet fa approve + stake sul pool v2. Quando ci sono premi, «Claim e rimetti in stake» fa claim dal wallet, c1 rimanda il netto al wallet e il wallet lo rimette in stake.</p>
   <details>
     <summary>Dettagli tecnici (per verifica su Basescan)</summary>
     <p class="mono" style="font-size:.76rem;margin-top:6px">
@@ -213,12 +260,16 @@ var CFG={
 var SEL={
   balanceOf:'0x70a08231', memberId:'0x39106821', referrerOf:'0xd21cacdf',
   managedWallet:'0x84c1b83f', payoutAddress:'0xa5e7aae1', payoutOf:'0x6da61d1e',
-  register:'0x4420e486', setManagedWallet:'0xa47c9f40', setPayoutAddress:'0x33ea51a8'
+  register:'0x4420e486', setManagedWallet:'0xa47c9f40', setPayoutAddress:'0x33ea51a8',
+  allowance:'0xdd62ed3e', stakedBalance:'0x60217267', earned:'0x008cc262',
+  approve:'0x095ea7b3', stake:'0xa694fc3a', withdraw:'0x2e1a7d4d', claimReward:'0xb88a802f',
+  transfer:'0xa9059cbb', rewardFeeBps:'0x3d8f5386'
 };
 // account = conto attivo per firmare (sempre e solo un conto collegato a MetaMask)
 // view = conto in consultazione (quello mostrato nella card: può essere anche non collegato)
-var S={account:'',view:'',viewPinned:false,accounts:[],manual:false,chainId:'',eth:{},kfk:{},member:{},ref:{},managed:{},payout:{},payoutAddr:{},busy:false,loaded:false,auto:false,waitSwitch:false};
+var S={account:'',view:'',viewPinned:false,accounts:[],manual:false,chainId:'',eth:{},kfk:{},member:{},ref:{},managed:{},payout:{},payoutAddr:{},staked:{},earned:{},allow:{},feeBps:50,restake:'',busy:false,loaded:false,auto:false,waitSwitch:false};
 var ACCT_KEY='kfk_wo_acct_v1';
+var ACCT_SHARED_KEY='kfk_active_account_v1'; // chiave condivisa con l'app (index): stesso conto attivo sulle due pagine
 
 function $(id){return document.getElementById(id)}
 function low(a){return String(a||'').toLowerCase()}
@@ -251,8 +302,8 @@ function isMetaMask(){return !!(window.ethereum&&typeof window.ethereum.request=
 function validAccounts(accs){return (Array.isArray(accs)?accs:[]).filter(function(a){return /^0x[a-fA-F0-9]{40}$/.test(String(a||''))})}
 function inList(list,a){for(var i=0;i<list.length;i++){if(same(list[i],a))return list[i]}return ''}
 function findInAccounts(a){return inList(validAccounts(S.accounts),a)}
-function savedAccount(){try{return low(localStorage.getItem(ACCT_KEY)||'')}catch(e){return ''}}
-function saveAccount(a){try{if(a)localStorage.setItem(ACCT_KEY,low(a))}catch(e){}}
+function savedAccount(){try{var s=low(localStorage.getItem(ACCT_SHARED_KEY)||'')||low(localStorage.getItem(ACCT_KEY)||'');return /^0x[a-f0-9]{40}$/.test(s)?s:''}catch(e){return ''}}
+function saveAccount(a){try{if(a){localStorage.setItem(ACCT_KEY,low(a));localStorage.setItem(ACCT_SHARED_KEY,low(a));}}catch(e){}}
 function accountForRole(r){return r==='c1'?CFG.c1:(r==='nodo'?CFG.nodo:(r==='terzo'?CFG.terzo:''))}
 function btnName(r){return r==='c1'?'c1':(r==='nodo'?'KFK Nodo':(r==='terzo'?'Terzo wallet':''))}
 // Ordine di scelta: conto del passo in sospeso (se collegato) → ultimo scelto salvato (se ancora collegato) → accounts[0].
@@ -288,7 +339,11 @@ function readState(){
     jobs.push(ethCall(CFG.pool,SEL.managedWallet+padAddr(a)).then(function(v){S.managed[a]=hexToBig(v)!==0n}).catch(function(){if(S.managed[a]===undefined)S.managed[a]=null}));
     jobs.push(ethCall(CFG.pool,SEL.payoutOf+padAddr(a)).then(function(v){S.payout[a]=addrFromWord(v)}).catch(function(){if(S.payout[a]===undefined)S.payout[a]=''}));
     jobs.push(ethCall(CFG.pool,SEL.payoutAddress+padAddr(a)).then(function(v){S.payoutAddr[a]=addrFromWord(v)}).catch(function(){if(S.payoutAddr[a]===undefined)S.payoutAddr[a]=''}));
+    jobs.push(ethCall(CFG.pool,SEL.stakedBalance+padAddr(a)).then(function(v){S.staked[a]=hexToBig(v)}).catch(function(){if(S.staked[a]===undefined)S.staked[a]=0n}));
+    jobs.push(ethCall(CFG.pool,SEL.earned+padAddr(a)).then(function(v){S.earned[a]=hexToBig(v)}).catch(function(){if(S.earned[a]===undefined)S.earned[a]=0n}));
+    jobs.push(ethCall(CFG.token,SEL.allowance+padAddr(a)+padAddr(CFG.pool)).then(function(v){S.allow[a]=hexToBig(v)}).catch(function(){if(S.allow[a]===undefined)S.allow[a]=0n}));
   });
+  jobs.push(ethCall(CFG.pool,SEL.rewardFeeBps).then(function(v){S.feeBps=Number(hexToBig(v))}).catch(function(){}));
   return Promise.all(jobs).then(function(){
     S.loaded=true;
     var pick=pickAccount(S.accounts,true);if(pick&&pick!==S.account)S.account=pick;
@@ -346,7 +401,156 @@ function steps(){
      run:function(){return send('register(nodo)',CFG.registry,SEL.register+padAddr(n),'0x0')}}
   ];
 }
-function pending(){return steps().filter(function(s){return !s.done})}
+// ---------------- Stake di prova (passi 6-9) e restake dei premi ----------------
+function stakeAmtWei(){
+  var el=$('stakeAmount'),raw=el?String(el.value||'').trim():'100';
+  raw=raw.replace(/\s+/g,'').replace(',','.');
+  var n=parseFloat(raw);
+  if(!isFinite(n)||n<=0)return 0n;
+  return BigInt(Math.round(n*1000000))*1000000000000n; // 6 decimali, niente errori di virgola mobile sui wei
+}
+function runStake(who){
+  var w=accountForRole(who),amount=S.kfk[w]||0n;
+  if(amount<=0n)return Promise.reject(new Error('Nel wallet '+whoShort(who)+' non ci sono KFK da mettere in stake: prima c1 deve inviarglieli.'));
+  var needApprove=(S.allow[w]||0n)<amount;
+  var p=Promise.resolve(true);
+  if(needApprove)p=p.then(function(){return send('approve(pool v2, '+fmtKfk(amount)+') · '+btnName(who),CFG.token,SEL.approve+padAddr(CFG.pool)+padUint(amount),'0x0')});
+  return p.then(function(){return send('stake('+fmtKfk(amount)+') · '+btnName(who),CFG.pool,SEL.stake+padUint(amount),'0x0')});
+}
+function stakeSteps(){
+  var amt=stakeAmtWei(),n=CFG.nodo,t=CFG.terzo,c=CFG.c1;
+  var valid=amt>0n,q=fmtKfk(amt);
+  var fundNodo=valid&&((S.kfk[n]||0n)+(S.staked[n]||0n))>=amt;
+  var fundTerzo=valid&&((S.kfk[t]||0n)+(S.staked[t]||0n))>=amt;
+  var stNodo=(S.staked[n]||0n)>0n,stTerzo=(S.staked[t]||0n)>0n;
+  function preFund(){
+    if(!valid)return 'Importo non valido: scrivi un numero di KFK maggiore di zero nel campo «Importo di prova».';
+    if((S.kfk[c]||0n)<amt)return 'Il c1 ha '+fmtKfk(S.kfk[c]||0n)+', non basta per '+q+': abbassa l\'importo.';
+    return '';
+  }
+  return [
+    {id:'fundNodo',n:6,title:'Manda i KFK di prova al KFK Nodo',who:'c1',short:'KFK di prova al nodo',
+     desc:'Dal c1: transfer di '+q+' al KFK Nodo. Se il nodo ha già KFK sufficienti (o li ha già in stake) il passo risulta fatto. Oggi il nodo ha '+fmtKfk(S.kfk[n]||0n)+' nel wallet'+(stNodo?' e '+fmtKfk(S.staked[n]||0n)+' in stake':'')+'.',
+     done:fundNodo,precheck:preFund,
+     run:function(){return send('transfer(KFK Nodo, '+q+') · c1',CFG.token,SEL.transfer+padAddr(n)+padUint(amt),'0x0')}},
+    {id:'fundTerzo',n:7,title:'Manda i KFK di prova al Terzo wallet',who:'c1',short:'KFK di prova al terzo',
+     desc:'Dal c1: transfer di '+q+' al Terzo wallet. Se il terzo ha già KFK sufficienti (o li ha già in stake) il passo risulta fatto. Oggi il terzo ha '+fmtKfk(S.kfk[t]||0n)+' nel wallet'+(stTerzo?' e '+fmtKfk(S.staked[t]||0n)+' in stake':'')+'.',
+     done:fundTerzo,precheck:preFund,
+     run:function(){return send('transfer(Terzo wallet, '+q+') · c1',CFG.token,SEL.transfer+padAddr(t)+padUint(amt),'0x0')}},
+    {id:'stakeNodo',n:8,title:'KFK Nodo: approve e stake sul pool v2',who:'nodo',short:'Stake del KFK Nodo',
+     desc:'Dal KFK Nodo: approve(pool v2, saldo) e poi stake(saldo): entra in stake tutto il KFK del wallet ('+fmtKfk(S.kfk[n]||0n)+' oggi). Fatto quando il nodo ha una posizione in stake.',
+     done:stNodo,
+     precheck:function(){if(!((S.kfk[n]||0n)>0n))return 'Il KFK Nodo non ha KFK nel wallet: serve prima il passo 6 (invio di prova da c1).';return ''},
+     run:function(){return runStake('nodo')}},
+    {id:'stakeTerzo',n:9,title:'Terzo wallet: approve e stake sul pool v2',who:'terzo',short:'Stake del Terzo wallet',
+     desc:'Dal Terzo wallet: approve(pool v2, saldo) e poi stake(saldo): entra in stake tutto il KFK del wallet ('+fmtKfk(S.kfk[t]||0n)+' oggi). Fatto quando il terzo ha una posizione in stake.',
+     done:stTerzo,
+     precheck:function(){if(!((S.kfk[t]||0n)>0n))return 'Il Terzo wallet non ha KFK nel wallet: serve prima il passo 7 (invio di prova da c1).';return ''},
+     run:function(){return runStake('terzo')}}
+  ];
+}
+function allSteps(){return steps().concat(stakeSteps())}
+function pending(){return allSteps().filter(function(s){return !s.done})}
+
+function drawSteps(host,list,nx){
+  if(!host)return;
+  host.innerHTML='';
+  list.forEach(function(st){
+    var div=document.createElement('div');
+    div.className='step '+(st.done?'done':'')+(nx&&st.id===nx.id?' current':'');
+    div.setAttribute('data-step',st.id);
+    var head=document.createElement('div');head.className='step-head';
+    var left=document.createElement('div');left.className='step-title';
+    left.innerHTML='<span class="step-num">'+(st.done?'✓':st.n)+'</span><span>'+esc(st.title)+'</span>';
+    var pill=document.createElement('span');
+    pill.className='pill '+(st.done?'ok':'warn');pill.textContent=st.done?'Fatto':(nx&&st.id===nx.id?'Prossimo':'Da fare');
+    head.appendChild(left);head.appendChild(pill);div.appendChild(head);
+    var who=document.createElement('div');who.className='who';who.textContent='Con: '+whoShort(st.who);div.appendChild(who);
+    var p=document.createElement('p');p.textContent=st.desc;div.appendChild(p);
+    host.appendChild(div);
+  });
+}
+
+// Riquadri premi: KFK nel wallet, in stake, premi maturati e pulsante "Claim e rimetti in stake".
+function renderRestake(){
+  [['nodo',CFG.nodo],['terzo',CFG.terzo]].forEach(function(pair){
+    var who=pair[0],w=pair[1];
+    var st=S.staked[w]||0n,ea=S.earned[w]||0n,kf=S.kfk[w]||0n;
+    function set(id,v){var e=$(id);if(e)e.textContent=v}
+    set(who+'Kfk',S.loaded?fmtKfk(kf):'—');
+    set(who+'Staked',S.loaded?fmtKfk(st):'—');
+    set(who+'Earned',S.loaded?fmtKfk(ea):'—');
+    var pill=$(who+'RestakePill');
+    if(pill){pill.textContent=!S.loaded?'lettura…':(ea>0n?'premi pronti':(st>0n?'in stake ✓':'nessuno stake'));pill.className='pill '+(ea>0n?'ok':(st>0n?'acc':''))}
+    var b=$(who==='nodo'?'btnRestakeNodo':'btnRestakeTerzo'),note=$(who+'RestakeNote');
+    var ready=Boolean(S.loaded&&isMetaMask()&&!S.busy&&S.chainId===CFG.chainHex&&ea>0n);
+    if(b)b.disabled=!ready;
+    if(note){
+      var t;
+      if(!S.loaded)t='Lettura dello stato on-chain in corso…';
+      else if(ea<=0n)t=(st>0n?'Nessun premio maturato per ora: i premi si accumulano ogni secondo e il pulsante si attiva appena il pool ne accredita.':'Nessun premio maturato: prima serve lo stake (passi 8-9 qui sopra).');
+      else if(!isMetaMask())t='Apri questa pagina nel browser di MetaMask per firmare.';
+      else if(S.busy)t='Firma in corso: attendi.';
+      else if(S.chainId!==CFG.chainHex)t='Passa a Base in MetaMask.';
+      else t='Pronto: claim dal wallet → c1 rimanda il netto → approve + stake.';
+      note.textContent=t;
+    }
+  });
+  var rp=$('restakePill');
+  if(rp){
+    var tot=(S.earned[CFG.nodo]||0n)+(S.earned[CFG.terzo]||0n);
+    rp.textContent=S.loaded?(tot>0n?'premi da incassare: '+fmtKfk(tot):'nessun premio maturato'):'lettura…';
+    rp.className='pill'+(S.loaded&&tot>0n?' ok':'');
+  }
+}
+
+// Claim dal wallet -> c1 rimanda il netto -> approve + stake dal wallet.
+function restakeWallet(who){
+  if(S.busy){status('Attendi: una firma è già in corso.','warn');return Promise.resolve()}
+  if(!isMetaMask()){status('Apri questa pagina dentro il browser di MetaMask.','warn');return Promise.resolve()}
+  if(S.chainId!==CFG.chainHex){status('Sei su un\'altra rete: passa a Base in MetaMask.','warn');return Promise.resolve()}
+  var w=accountForRole(who),c=CFG.c1;
+  if(!findInAccounts(w)||!findInAccounts(c)){status('Per il claim e il restake servono collegati '+whoShort(who)+' e c1: tocca «Collega i 3 conti» e spunta tutti e tre.','err');return Promise.resolve()}
+  if(!((S.earned[w]||0n)>0n)){status('Nessun premio maturato per '+whoShort(who)+' al momento: il pulsante si attiva appena il pool accredita i premi.','warn');return Promise.resolve()}
+  S.busy=true;S.auto=false;S.restake=who;S.manual=true;
+  var beforeC1=S.kfk[c]||0n,gross=0n,net=0n,fee=0n;
+  // 1) claim dal wallet (il netto arriva a c1 perché payoutOf = c1)
+  S.account=findInAccounts(w);S.view=S.account;S.viewPinned=false;render();
+  status('Claim dei premi di '+whoShort(who)+': conferma in MetaMask…','warn');
+  return send('claimReward() · '+btnName(who),CFG.pool,SEL.claimReward,'0x0').then(function(){
+    return ethCall(CFG.token,SEL.balanceOf+padAddr(c));
+  }).then(function(bal){
+    var delta=hexToBig(bal)-beforeC1;
+    if(delta<=0n)throw new Error('Il claim è passato ma a c1 non è arrivato nulla: controlla su Basescan prima di continuare.');
+    gross=delta;
+    fee=(gross*BigInt(S.feeBps||0))/10000n;
+    net=gross-fee;
+    if(net<=0n)throw new Error('Netto nullo dopo la fee: non c\'è nulla da rimettere in stake.');
+    status('Claim fatto ✓ A c1 sono arrivati '+fmtKfk(gross)+' (di cui '+fmtKfk(fee)+' di fee del pool, che resta a c1). Ora c1 rimanda '+fmtKfk(net)+' a '+whoShort(who)+'…','ok');
+    // 2) c1 rimanda il netto al wallet
+    S.account=findInAccounts(c);S.view=S.account;render();
+    return send('transfer('+btnName(who)+', '+fmtKfk(net)+') · c1',CFG.token,SEL.transfer+padAddr(w)+padUint(net),'0x0');
+  }).then(function(){
+    // 3) il wallet: approve (se serve) + stake del netto
+    S.account=findInAccounts(w);S.view=S.account;render();
+    return readState();
+  }).then(function(){
+    var amount=net;
+    if((S.allow[w]||0n)>=amount)return send('stake('+fmtKfk(amount)+') · '+btnName(who),CFG.pool,SEL.stake+padUint(amount),'0x0');
+    return send('approve(pool v2, '+fmtKfk(amount)+') · '+btnName(who),CFG.token,SEL.approve+padAddr(CFG.pool)+padUint(amount),'0x0').then(function(){
+      return send('stake('+fmtKfk(amount)+') · '+btnName(who),CFG.pool,SEL.stake+padUint(amount),'0x0');
+    });
+  }).then(function(){
+    S.busy=false;S.restake='';S.auto=false;S.waitSwitch=false;render();
+    status('Fatto ✓ Claim di '+fmtKfk(gross)+' da '+whoShort(who)+': netto '+fmtKfk(net)+' rimesso in stake su '+whoShort(who)+' (fee '+fmtKfk(fee)+' restata a c1). Premi azzerati, il conteggio riparte da zero.','ok');
+  }).catch(function(e){
+    var m=(e&&e.message)||String(e);
+    if(/denied|rejected|cancel/i.test(m))m='Firma annullata in MetaMask. Puoi riprovare quando vuoi.';
+    S.busy=false;S.restake='';S.auto=false;render();
+    status('Claim e restake di '+whoShort(who)+': '+m,'err');
+  });
+}
+
 
 function render(){
   if(!S.viewPinned||!S.view)S.view=S.account||'';
@@ -401,6 +605,16 @@ function render(){
   $('progPill').textContent=done+'/'+list.length+' fatti';
   $('progBar').style.width=Math.round(done/list.length*100)+'%';
 
+  var slist=stakeSteps(),sdone=slist.filter(function(s){return s.done}).length;
+  if($('stakePill'))$('stakePill').textContent=sdone+'/'+slist.length+' fatti';
+  if($('stakeBar'))$('stakeBar').style.width=Math.round(sdone/slist.length*100)+'%';
+  if($('stakeAmountNote')){
+    var amtNow=stakeAmtWei(),c1Now=S.kfk[CFG.c1]||0n,msgAmt;
+    if(amtNow<=0n)msgAmt='Importo non valido: scrivi un numero di KFK maggiore di zero (es. 100).';
+    else msgAmt='Importo scelto: '+fmtKfk(amtNow)+' a testa = '+fmtKfk(amtNow*2n)+' in tutto. c1 oggi ha '+fmtKfk(c1Now)+(c1Now>=amtNow*2n?' ✓':' — attenzione: con questo importo c1 non basta per due invii.');
+    $('stakeAmountNote').textContent=msgAmt;
+  }
+
   var nx=pending()[0];
   var btn=$('btnNext'), sw=$('btnSwitch');
   if(!nx){
@@ -415,24 +629,14 @@ function render(){
     btn.disabled=!(rightAccount&&onBase&&isMetaMask()&&!S.busy);
     sw.style.display=(isMetaMask()&&!rightAccount)?'block':'none';
     if(isMetaMask()&&S.account&&!rightAccount&&!S.busy){
-      $('nextWho').textContent='Da fare con: '+whoShort(nx.who)+' — ora in MetaMask hai '+roleLabel(r).split(' ')[0];
+      $('nextWho').textContent='Da fare con: '+whoShort(nx.who)+' — ora è selezionato '+roleLabel(r).split(' ')[0];
     }
   }
 
-  var host=$('steps');host.innerHTML='';
-  list.forEach(function(st){
-    var div=document.createElement('div');
-    div.className='step '+(st.done?'done':'')+(nx&&st.id===nx.id?' current':'');
-    var head=document.createElement('div');head.className='step-head';
-    var left=document.createElement('div');left.className='step-title';
-    left.innerHTML='<span class="step-num">'+(st.done?'✓':st.n)+'</span><span>'+esc(st.title)+'</span>';
-    var pill=document.createElement('span');
-    pill.className='pill '+(st.done?'ok':'warn');pill.textContent=st.done?'Fatto':(nx&&st.id===nx.id?'Prossimo':'Da fare');
-    head.appendChild(left);head.appendChild(pill);div.appendChild(head);
-    var who=document.createElement('div');who.className='who';who.textContent='Con: '+whoShort(st.who);div.appendChild(who);
-    var p=document.createElement('p');p.textContent=st.desc;div.appendChild(p);
-    host.appendChild(div);
-  });
+  drawSteps($('steps'),list,nx);
+  drawSteps($('stakeSteps'),slist,nx);
+  renderRestake();
+
   var ROLES=['c1','nodo','terzo'],BID={c1:'accBtnC1',nodo:'accBtnNodo',terzo:'accBtnTerzo'},DID={c1:'accDotC1',nodo:'accDotNodo',terzo:'accDotTerzo'};
   var allLinked=true;
   ROLES.forEach(function(rl){
@@ -448,7 +652,7 @@ function render(){
   if(hb){hb.className='card help'+(wrong?' hi':'')}
   if(hp){hp.textContent=wrong?'conto da cambiare':'sempre valido';hp.className='pill'+(wrong?' warn':'')}
   if(hn){hn.textContent=wrong?('Ora in MetaMask hai '+roleLabel(r)+'. Per il passo '+nx.n+' ('+nx.short+') serve '+whoShort(nx.who)+'.'):(nx?'Prossimo passo: n. '+nx.n+' con '+whoShort(nx.who)+'.':'')}
-  if(S.loaded&&done===list.length){status('Tutti i passi sono completati: KFK Nodo e terzo wallet sono registrati, tutti e due gestiti da c1.','ok')}
+  if(S.loaded&&pending().length===0){status('Tutti i passi sono completati: KFK Nodo e terzo wallet sono registrati, tutti e due gestiti da c1 e con lo stake di prova attivo.','ok')}
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
@@ -477,11 +681,15 @@ function waitReceipt(hash){
   });
 }
 
-// Conto attivo nel provider: in MetaMask mobile è il primo di eth_accounts (quello selezionato nel wallet).
-function providerAccountNow(){
-  if(!isMetaMask())return Promise.resolve('');
-  return window.ethereum.request({method:'eth_accounts'}).then(function(a){return (a&&a[0])||''}).catch(function(){return ''});
+// Primo conto riportato da MetaMask. eth_requestAccounts, quando i conti sono gia' collegati, non apre
+// finestrelle e mette in testa il conto selezionato nel wallet; se non risponde si usa eth_accounts.
+function providerAccountsNow(){
+  if(!isMetaMask())return Promise.resolve([]);
+  return window.ethereum.request({method:'eth_requestAccounts'}).catch(function(){
+    return window.ethereum.request({method:'eth_accounts'}).catch(function(){return []});
+  }).then(function(a){return validAccounts(a)});
 }
+function providerAccountNow(){return providerAccountsNow().then(function(l){return l[0]||''})}
 var warnResolve=null;
 function askConfirm(title,text,okLabel){
   return new Promise(function(res){
@@ -498,14 +706,20 @@ function closeWarn(v){
 }
 $('warnCancel').onclick=function(){closeWarn(false)};
 $('warnOk').onclick=function(){closeWarn(true)};
-// Prima di eth_sendTransaction: se l'account attivo in MetaMask non è S.account, chiede conferma con un avviso chiaro.
+// Prima di eth_sendTransaction: NON blocca piu'. Se il primo conto riportato da MetaMask non e' quello
+// scelto per firmare, lo si dice in una nota (il primo di eth_accounts non e' per forza il conto
+// selezionato nel wallet: era questo a dare il falso allarme "in MetaMask e' attivo un altro conto").
+// La certezza arriva dopo la firma: se la ricevuta riporta un from diverso da S.account, send() ferma tutto.
 function confirmProviderFrom(label){
   return providerAccountNow().then(function(prov){
-    if(same(prov,S.account))return true;
-    if(!prov){status('Nessun conto attivo in MetaMask: apri MetaMask, sbloccalo e riprova.','err');return false}
-    var mine=roleOf(S.account),theirs=roleOf(prov);
-    var msg='Sto per firmare «'+label+'» con '+(mine?roleLabel(mine):S.account)+' ('+S.account+').\nMa in MetaMask ora è attivo '+(theirs?roleLabel(theirs):'un altro conto')+' ('+prov+'): la firma potrebbe partire da questo conto oppure essere rifiutata.\n\nTocca «Continua lo stesso» solo se vuoi provare con '+short(prov)+'; altrimenti «Annulla», scegli il conto giusto con i 3 pulsanti (o dalla schermata wallet di MetaMask) e riprova.';
-    return askConfirm('Attenzione: in MetaMask è attivo un altro conto',msg,'Continua lo stesso');
+    var note=$('provNote');
+    if(prov&&S.account&&!same(prov,S.account)){
+      if(note){
+        note.textContent='Nota: MetaMask riporta come primo conto collegato '+short(prov)+' ('+(roleOf(prov)?roleLabel(roleOf(prov)):'altro conto')+'), mentre la firma richiesta è per '+short(S.account)+'. Non blocco nulla: se MetaMask firma da un conto diverso da '+short(S.account)+', la transazione viene fermata subito dopo e non proseguo.';
+        note.style.display='block';
+      }
+    }else if(note){note.style.display='none';note.textContent=''}
+    return true;
   }).catch(function(){return true});
 }
 function send(label,to,data,value){
@@ -562,12 +776,13 @@ function runNext(){
   if(roleOf(S.account)!==nx.who){status('Per questo passo serve '+whoShort(nx.who)+': ora la firma è sul conto '+short(S.account)+'. Tocca il pulsante «'+btnName(nx.who)+'» qui sopra'+(findInAccounts(accountForRole(nx.who))?' (è già collegato: lo seleziono io)':' e collegalo in MetaMask')+'.','warn');return Promise.resolve()}
   if(S.chainId!==CFG.chainHex){status('Sei su un\'altra rete: passa a Base in MetaMask.','warn');return Promise.resolve()}
   if(nx.blocked){status('Attenzione: '+whoShort(nx.who)+' risulta già registrato con un altro referrer. Fermati e scrivimi: non forzo nulla.','err');return Promise.resolve()}
+  if(nx.precheck){var pm='';try{pm=nx.precheck()||''}catch(e){pm=''};if(pm){status(pm,'err');return Promise.resolve()}}
   S.busy=true;S.auto=true;render();
   status(nx.n+'. '+nx.title+': conferma nella finestra di MetaMask…','warn');
   return nx.run().then(function(){
     var after=pending()[0];
     if(!after){
-      status('Fatto ✓ Tutti i passi completati: KFK Nodo e terzo wallet sono a posto.','ok');
+      status('Fatto ✓ Tutti i passi completati: KFK Nodo e terzo wallet sono registrati, gestiti da c1 e con lo stake di prova attivo.','ok');
       S.busy=false;S.auto=false;render();return;
     }
     if(after.who===nx.who){
@@ -673,10 +888,13 @@ $('btnConnectAll').onclick=function(){
     status('Collegamento non riuscito: '+m,'warn');
   });
 };
+$('btnRestakeNodo').onclick=function(){restakeWallet('nodo')};
+$('btnRestakeTerzo').onclick=function(){restakeWallet('terzo')};
+if($('stakeAmount')){$('stakeAmount').oninput=function(){render()};$('stakeAmount').onchange=function(){render()}}
 $('btnRefresh').onclick=function(){status('');readState()};
 $('btnReload').onclick=function(){
   if(!isMetaMask()){status('Apri questa pagina dentro il browser di MetaMask.','warn');return}
-  status('Rileggo il conto attivo e lo stato on-chain…','warn');
+  status('Rileggo lo stato on-chain (conti, stake, premi)…','warn');
   refreshAccount().then(function(){return readState()}).then(function(){
     maybeResume();
     var nx=pending()[0],r=roleOf(S.account);

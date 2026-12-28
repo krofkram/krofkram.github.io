@@ -2999,6 +2999,15 @@
 .kt-trend-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 2px; }
 .kt-trend-bar .small-note { margin: 0; }
 @media (max-width: 560px) { .kt-trend-bar .btn { width: 100%; } }
+
+/* v17.8: striscia conti nell'header (switch rapido MetaMask) */
+.acct-strip { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.acct-strip .abtn { background: rgba(30, 41, 59, 0.85); color: #cbd5e1; border: 1px solid var(--border); border-radius: 999px; padding: 3px 9px; font-size: 0.68rem; font-weight: 700; line-height: 1.3; cursor: pointer; white-space: nowrap; box-shadow: none; }
+.acct-strip .abtn:hover { border-color: var(--cyan); color: #fff; }
+.acct-strip .abtn.on { background: rgba(34, 197, 94, 0.2); border-color: rgba(34, 197, 94, 0.65); color: #bbf7d0; box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.25); }
+.acct-strip .abtn.missing { border-style: dashed; opacity: 0.9; }
+.acct-strip .abtn.on.missing { opacity: 1; }
+@media (max-width: 560px) { .acct-strip .abtn { padding: 3px 7px; font-size: 0.64rem; } }
 </style>
 </head>
 <body>
@@ -3016,6 +3025,7 @@
       <div class="brand-sub">
         <span class="badge badge-info">Multi-Chain &amp; Browser KFK</span>
         <span class="badge badge-warn badge-conn" id="connStatus" title="Clicca per collegare o cambiare wallet"><span class="status-dot"></span><span id="connStatusText">Wallet: non connesso</span></span>
+        <span class="acct-strip" id="acctStrip" role="group" aria-label="Cambia conto MetaMask: c1, KFK Nodo, Terzo wallet o altri conti collegati"></span>
       </div>
     </div>
   </div>
@@ -6397,6 +6407,7 @@ contract KFKToken {
   }
   let state = loadState();
   let connectedAccount = null;
+  let connectedAccountsList = [];
   let autoMineTimer = null;
   let balanceCache = {};
   let mwBalanceCache = {};
@@ -6766,6 +6777,132 @@ contract KFKToken {
     panel.hidden = true;
   }
 
+  /* ===== v17.8: switch rapido del conto attivo nell'header =====
+     Pulsanti: c1, KFK Nodo, Terzo wallet + ogni altro conto restituito da eth_accounts (etichetta 0x1234…abcd).
+     - se il conto e' gia' tra quelli collegati a MetaMask: connectedAccount cambia subito e tutta l'app si aggiorna;
+     - se non e' collegato: si chiede a MetaMask di collegarlo (wallet_requestPermissions, poi eth_requestAccounts) e si rilegge eth_accounts;
+     - la scelta si ricorda in localStorage (kfk_active_account_v1, condivisa con wallet-operativi.html) e si riapplica all'avvio se il conto e' ancora collegato.
+     I controlli del fondatore restano legati a isFounderWalletConnected() (connectedAccount === c1): nessun controllo indebolito. */
+  const ACCT_STRIP_KEY = "kfk_active_account_v1";
+  const ACCT_STRIP_WO_KEY = "kfk_wo_acct_v1";
+  const ACCT_STRIP_DEFAULT_NODO = "0x56497a3377c237e242a66df185be7c7cfa1471d6";
+  const ACCT_STRIP_DEFAULT_TERZO = "0x6c7c6bf1ccf37679f8bdc2b0db2d38b93e96a38b";
+  function acctStripIsAddr(a) { return typeof a === "string" && /^0x[a-fA-F0-9]{40}$/.test(a); }
+  function acctStripKnown() {
+    let nodo = ACCT_STRIP_DEFAULT_NODO, terzo = ACCT_STRIP_DEFAULT_TERZO;
+    try {
+      if (typeof v175dState !== "undefined" && v175dState) {
+        if (acctStripIsAddr(v175dState.nodeWallet)) nodo = v175dState.nodeWallet;
+        if (acctStripIsAddr(v175dState.thirdWallet)) terzo = v175dState.thirdWallet;
+      }
+    } catch (e) {}
+    return [
+      { id: "c1", label: "c1", addr: PRIMARY_WALLET },
+      { id: "nodo", label: "KFK Nodo", addr: nodo },
+      { id: "terzo", label: "Terzo", addr: terzo }
+    ];
+  }
+  function acctStripSaved() {
+    try {
+      const a = localStorage.getItem(ACCT_STRIP_KEY) || localStorage.getItem(ACCT_STRIP_WO_KEY) || "";
+      return acctStripIsAddr(a) ? a : "";
+    } catch (e) { return ""; }
+  }
+  function acctStripSave(addr) {
+    if (!acctStripIsAddr(addr)) return;
+    try { localStorage.setItem(ACCT_STRIP_KEY, addr); localStorage.setItem(ACCT_STRIP_WO_KEY, addr); } catch (e) {}
+  }
+  function acctStripFindInList(addr) {
+    if (!acctStripIsAddr(addr)) return null;
+    for (const a of connectedAccountsList) if (String(a).toLowerCase() === addr.toLowerCase()) return a;
+    return null;
+  }
+  function acctStripInList(addr) { return !!acctStripFindInList(addr); }
+  function acctStripPick(list) {
+    const l = (Array.isArray(list) ? list : []).filter(acctStripIsAddr);
+    if (!l.length) return null;
+    if (acctStripIsAddr(connectedAccount)) { const c = l.find(a => a.toLowerCase() === connectedAccount.toLowerCase()); if (c) return c; }
+    const sv = acctStripSaved();
+    if (sv) { const s = l.find(a => a.toLowerCase() === sv.toLowerCase()); if (s) return s; }
+    return l[0];
+  }
+  function renderAcctStrip() {
+    const host = document.getElementById("acctStrip");
+    if (!host) return;
+    const items = acctStripKnown().map(k => ({ label: k.label, addr: k.addr }));
+    connectedAccountsList.forEach(a => {
+      if (!items.some(i => i.addr.toLowerCase() === String(a).toLowerCase())) items.push({ label: shortAddr(a), addr: a });
+    });
+    host.replaceChildren();
+    items.forEach(it => {
+      const on = acctStripIsAddr(connectedAccount) && connectedAccount.toLowerCase() === it.addr.toLowerCase();
+      const linked = acctStripInList(it.addr);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "abtn" + (on ? " on" : "") + (linked ? "" : " missing");
+      b.setAttribute("data-acct", String(it.addr).toLowerCase());
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.textContent = it.label;
+      b.title = it.addr + (linked ? " · collegato a MetaMask: tocca per firmare con questo conto" : " · non collegato: tocca per chiedere a MetaMask di collegarlo");
+      b.addEventListener("click", () => { pickHeaderAccount(it.addr, it.label); });
+      host.appendChild(b);
+    });
+  }
+  function setHeaderAccount(addr, label) {
+    if (!acctStripIsAddr(addr)) return;
+    connectedAccount = addr;
+    acctStripSave(addr);
+    updateConnectionUI();
+    renderAcctStrip();
+    try { v172NotifyActivity("wallet-switch", 0); } catch (e) {}
+    showToast(`Conto attivo: ${label || shortAddr(addr)} (${shortAddr(addr)})${isFounderWalletConnected() ? " · fondatore" : ""}`, "ok", 2600);
+    try { refreshAllBalances().catch(() => {}); } catch (e) {}
+    log(`Conto attivo cambiato dall'header: ${shortAddr(addr)}${isFounderWalletConnected() ? " (c1 fondatore)" : ""}`);
+  }
+  async function pickHeaderAccount(addr, label) {
+    if (!acctStripIsAddr(addr)) return;
+    label = label || shortAddr(addr);
+    if (!window.ethereum || typeof window.ethereum.request !== "function") {
+      showToast("Nessun wallet EVM rilevato: apri l'app nel browser di MetaMask per cambiare conto.", "warn", 3600);
+      return;
+    }
+    const linked = acctStripFindInList(addr);
+    if (linked) { setHeaderAccount(linked, label); return; }
+    // non collegato a questa pagina: lo si chiede a MetaMask
+    showToast(`Apro MetaMask per collegare ${label} (${shortAddr(addr)})…`, "info", 2600);
+    let granted = false;
+    try {
+      await window.ethereum.request({ method: "wallet_requestPermissions", params: [{ eth_accounts: {} }] });
+      granted = true;
+    } catch (e1) {
+      const m1 = (e1 && e1.message) || String(e1 || "");
+      if ((e1 && e1.code === 4001) || /reject|denied|refus|annull|cancel/i.test(m1)) {
+        showToast(`Collegamento di ${label} annullato in MetaMask.`, "warn", 3600);
+        return;
+      }
+      // wallet che non supportano wallet_requestPermissions: si prova con eth_requestAccounts
+    }
+    try {
+      const accs = await window.ethereum.request({ method: "eth_requestAccounts" });
+      if (Array.isArray(accs) && accs.length) granted = true;
+    } catch (e2) {
+      const m2 = (e2 && e2.message) || String(e2 || "");
+      if (!granted) {
+        if ((e2 && e2.code === 4001) || /reject|denied|refus|annull|cancel/i.test(m2)) showToast(`Collegamento di ${label} annullato in MetaMask.`, "warn", 3600);
+        else showToast(`Collegamento di ${label} non riuscito: ${m2}`, "err", 4600);
+        return;
+      }
+    }
+    registerWalletAccountEvents();
+    let accs = [];
+    try { accs = await window.ethereum.request({ method: "eth_accounts" }); } catch (e3) { accs = []; }
+    connectedAccountsList = (Array.isArray(accs) ? accs : []).filter(acctStripIsAddr);
+    const nowLinked = acctStripFindInList(addr);
+    if (nowLinked) { setHeaderAccount(nowLinked, label); return; }
+    renderAcctStrip();
+    showToast(`MetaMask non ha ancora collegato ${label} (${shortAddr(addr)}): nella finestrella spunta quel conto e conferma, poi tocca di nuovo «${label}».`, "warn", 5600);
+    log(`Switch conto: ${label} (${addr}) non risulta tra i conti collegati a MetaMask.`);
+  }
   function updateConnectionUI() {
     const badge = document.getElementById("connStatus");
     const text = document.getElementById("connStatusText");
@@ -6786,6 +6923,7 @@ contract KFKToken {
     updateExplorerQuickLinks();
     updateFounderNodeUI();
     if (typeof updateDirectDeployV167Status === "function") updateDirectDeployV167Status();
+    renderAcctStrip();
   }
 
   function updateExplorerQuickLinks() {
@@ -7568,17 +7706,28 @@ contract KFKToken {
     if (!Array.isArray(accounts) || !accounts[0] || !/^0x[a-fA-F0-9]{40}$/.test(accounts[0])) {
       throw new Error("Il wallet non ha autorizzato un indirizzo EVM valido.");
     }
+    connectedAccountsList = accounts.filter(acctStripIsAddr);
     connectedAccount = accounts[0];
+    acctStripSave(connectedAccount);
     updateConnectionUI();
+    renderAcctStrip();
     registerWalletAccountEvents();
     try { v172NotifyActivity("wallet-connect", 0); } catch (e) {}
     return connectedAccount;
   }
 
-  function applyConnectedAccounts(accounts) {
-    const first = Array.isArray(accounts) ? accounts[0] : null;
-    connectedAccount = typeof first === "string" && /^0x[a-fA-F0-9]{40}$/.test(first) ? first : null;
+  function applyConnectedAccounts(accounts, opts) {
+    connectedAccountsList = (Array.isArray(accounts) ? accounts : []).filter(acctStripIsAddr);
+    // opts.preferSaved (lettura passiva all'avvio): si riprende il conto scelto se e' ancora collegato.
+    // Senza preferSaved (accountsChanged di MetaMask): vale il conto attivo in MetaMask, cioe' accounts[0].
+    const preferSaved = !!(opts && opts.preferSaved);
+    let pick = null;
+    if (preferSaved) pick = acctStripPick(connectedAccountsList);
+    else pick = connectedAccountsList[0] || null;
+    connectedAccount = pick;
+    if (pick) acctStripSave(pick);
     updateConnectionUI();
+    renderAcctStrip();
   }
 
   function registerWalletAccountEvents() {
@@ -7617,7 +7766,7 @@ contract KFKToken {
     try {
       const accounts = await window.ethereum.request({ method: "eth_accounts" });
       if (Array.isArray(accounts) && accounts.length) {
-        applyConnectedAccounts(accounts);
+        applyConnectedAccounts(accounts, { preferSaved: true });
       }
     } catch (e) {
       log(`Verifica passiva wallet non riuscita: ${e.message || e}`);
