@@ -118,6 +118,13 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
 .chk.fk input{accent-color:#22c55e}
 #quartoAddr{word-break:break-all;line-height:1.35;font-size:.84rem}
 #provNote{margin-top:6px}
+/* v11: pulsantino «Aggiorna all'ultima versione» — compare quando si arriva in fondo alla pagina */
+.updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9000;display:none;align-items:center;gap:2px;padding:5px 5px 5px 4px;border-radius:999px;background:rgba(14,22,38,.94);border:1px solid var(--acc);box-shadow:0 8px 24px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);max-width:calc(100vw - 20px)}
+.updbar.show{display:flex}
+.updbar button{border:0;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.updbar #updGo{background:var(--acc);color:#04212f;padding:8px 13px;font-size:.8rem}
+.updbar #updX{background:transparent;color:var(--mut);font-size:1.15rem;line-height:1;padding:6px 9px}
+body.upd-on{padding-bottom:86px}
 </style>
 </head>
 <body>
@@ -125,7 +132,8 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
 <div class="top">
   <div>
     <h1>KROFKRAM · Wallet operativi</h1>
-    <small>Firme guidate su Base Mainnet · pool v2 · <span class="ver" id="ver">v10</span></small>
+    <small>Firme guidate su Base Mainnet · pool v2 · <span class="ver" id="ver">v11</span></small>
+    <div class="note" id="updHint" style="margin-top:6px">Scorri fino in fondo alla pagina: compare il pulsantino <strong>Aggiorna all'ultima versione</strong> per caricare l'ultima versione (la pagina non si ricarica da sola).</div>
   </div>
   <span class="pill" id="netPill">rete…</span>
 </div>
@@ -152,7 +160,8 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
     <button class="accbtn" type="button" id="accBtnTerzo" data-acc="terzo" aria-pressed="false"><span class="an">Terzo wallet</span><span class="aa mono">0x6c7c…a38b</span><span class="dot" id="accDotTerzo">—</span></button>
     <button class="accbtn" type="button" id="accBtnQuarto" data-acc="quarto" aria-pressed="false"><span class="an">Quarto wallet</span><span class="aa mono">0xeebd…0691</span><span class="dot" id="accDotQuarto">—</span></button>
   </div>
-  <div class="note">Tocca un conto per consultarlo: qui sopra compaiono indirizzo completo, ruolo e stato on-chain, anche se quel conto non è collegato. Se il conto è collegato diventa anche quello attivo per firmare; se non lo è, tocca di nuovo il pulsante per aprirlo in MetaMask e spuntarlo.</div>
+  <div class="status" id="switchStatus" role="status" aria-live="polite"></div>
+  <div class="note">Tocca un conto per consultarlo: qui sopra compaiono indirizzo completo, ruolo e stato on-chain, anche se quel conto non è collegato. Se il conto è collegato diventa anche quello attivo per firmare; se non lo è, la pagina apre subito la finestrella di MetaMask per collegarlo: spunta il conto e conferma; se chiudi senza confermare, il conto resta in consultazione e la firma resta su quello di prima.</div>
   <button class="btn acc" id="btnConnect" type="button">Collega MetaMask</button>
   <button class="btn" id="btnConnectAll" type="button">Collega i 4 conti</button>
   <div class="note">Se un conto non è tra quelli collegati, «Collega i 4 conti» apre la finestrella di MetaMask una volta sola: spunta c1, KFK Nodo, Terzo wallet e Quarto wallet e conferma, così lo switch funziona per tutti e quattro.</div>
@@ -285,6 +294,7 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
   <p class="small">Da v9 c'è anche il <strong>Quarto wallet (Account 4)</strong>: passi 10-12 (gas da c1, «gestito da c1», registrazione con c1 come referente) e passi 13-14 (KFK di prova e stake). È la prima linea di c1 come il KFK Nodo, con restake continuo e, in caso di STOP, tutto verso c1. Nella card «Faucet settimanale» si manda una piccola goccia di KFK ai tre wallet, con l'opzione di rimetterla subito in stake.</p>
   <p class="small">Nella card «Stake di prova e restake»: c1 manda i KFK di prova, poi ogni wallet fa approve + stake sul pool v2. Quando ci sono premi, «Claim e rimetti in stake» fa claim dal wallet, c1 rimanda il netto al wallet e il wallet lo rimette in stake.</p>
   <p class="small">Da v10 nella card rossa STOP, accanto a STOP, c'è <strong>Pausa</strong> per ogni wallet: le stesse operazioni sui saldi (withdraw di tutto lo stake, approve(pool v2, 0), claim se spuntato, KFK rimasto a c1), ma senza cancellare nulla. Lo stato «in pausa» resta salvato solo su questo telefono (<span class="mono">kfk_paused_v1</span>) e con <strong>Riprendi</strong> il wallet torna in stake quando vuoi. Lo STOP invece fa le stesse operazioni e poi pulisce i dati locali, compreso lo stato di pausa.</p>
+  <p class="small">Da v11 il tocco su un conto non collegato (c1, KFK Nodo, Terzo wallet o Quarto wallet) apre <strong>subito</strong> la finestrella di MetaMask con la richiesta di collegamento, senza dover toccare due volte: se spunti quel conto diventa collegato e attivo per firmare, se chiudi senza confermare resta in consultazione. I messaggi dello switch e di «Collega i 4 conti» compaiono anche nel riquadro subito sotto i 4 pulsanti, con lo scorrimento automatico se serve. In fondo alla pagina, quando scorri fino in fondo, compare il pulsantino <strong>Aggiorna all'ultima versione</strong>: ricarica la pagina con un parametro anti-cache (?v=…) mantenendo l'hash, non ricarica da sola (così non interrompe una firma in corso) e si può chiudere con ×.</p>
   <details>
     <summary>Dettagli tecnici (per verifica su Basescan)</summary>
     <p class="mono" style="font-size:.76rem;margin-top:6px">
@@ -439,7 +449,10 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
     </div>
   </div>
 </div>
-
+<div class="updbar" id="updBar" role="region" aria-label="Aggiorna la pagina all'ultima versione">
+  <button type="button" id="updGo">Aggiorna all'ultima versione</button>
+  <button type="button" id="updX" aria-label="Chiudi il pulsantino di aggiornamento" title="Chiudi">×</button>
+</div>
 <script>
 (function(){
 'use strict';
@@ -491,10 +504,14 @@ function rpc(method,params){
 }
 function ethCall(to,data){return rpc('eth_call',[{to:to,data:data},'latest'])}
 
-function status(msg,cls){
-  var el=$('status');
-  if(!msg){el.className='status';el.textContent='';return}
+function status(msg,cls,here){
+  var el=$('status'),box=$('switchStatus');
+  if(!msg){el.className='status';el.textContent='';if(box){box.className='status';box.textContent=''}return}
   el.className='status show '+(cls||'');el.textContent=msg;
+  if(box){
+    box.className='status show '+(cls||'');box.textContent=msg;
+    if(here){try{var r=box.getBoundingClientRect();if(r.top<0||r.bottom>window.innerHeight)box.scrollIntoView({block:'center'})}catch(e){}}
+  }
 }
 
 function isMetaMask(){return !!(window.ethereum&&typeof window.ethereum.request==='function')}
@@ -519,6 +536,8 @@ function pickAccount(accs,keepManual){
   }
   var sv=savedAccount();
   if(sv){for(var j=0;j<list.length;j++){if(low(list[j])===sv)return list[j]}}
+  // v11: un conto estraneo (es. Account 1 di MetaMask) non viene scelto da solo se c'è un nostro conto collegato
+  for(var k=0;k<list.length;k++){if(roleOf(list[k])&&roleOf(list[k])!=='altro')return list[k]}
   return list[0];
 }
 function refreshAccount(){
@@ -1657,10 +1676,12 @@ $('btnSwitch').onclick=function(){
 };
 $('btnConnect').onclick=function(){
   if(!isMetaMask())return;
+  status('Apro la finestrella di MetaMask: spunta il conto e conferma…','warn',true);
   window.ethereum.request({method:'eth_requestAccounts'}).then(function(){
     return refreshAccount();
-  }).then(function(){return readState()}).then(function(){maybeResume()}).catch(function(e){status('Collegamento non riuscito: '+((e&&e.message)||e),'err')});
+  }).then(function(){return readState()}).then(function(){maybeResume()}).catch(function(e){status('Collegamento non riuscito: '+((e&&e.message)||e),'err',true)});
 };
+var ACC={asking:false};
 function onPickRole(rl){
   var want=accountForRole(rl);
   if(!want)return;
@@ -1669,30 +1690,33 @@ function onPickRole(rl){
   var linked=findInAccounts(want);
   if(linked){
     S.view=linked;S.viewPinned=true;S.account=linked;S.manual=true;saveAccount(S.account);S.waitSwitch=true;render();
-    status('Conto selezionato per la firma: '+whoShort(rl)+' ('+linked+'). Rileggo lo stato on-chain…','ok');
+    status('Conto selezionato per la firma: '+whoShort(rl)+' ('+linked+'). Rileggo lo stato on-chain…','ok',true);
     readState().then(function(){maybeResume()}).catch(function(){});
     return;
   }
-  // conto non collegato: si mostra lo stesso (indirizzo, ruolo, stato on-chain) senza toccare il conto che firma
-  var already=same(S.view,want)&&S.viewPinned;
+  // conto non collegato: si mostra lo stesso (indirizzo, ruolo, stato on-chain) e si apre SUBITO la finestrella di MetaMask
   S.view=want;S.viewPinned=true;render();
-  if(!already){
-    status('Stai consultando '+whoShort(rl)+': '+want+'.\nQuesto conto non è collegato a questa pagina: per firmare con questo conto serve collegarlo in MetaMask. Tocca di nuovo il pulsante «'+btnName(rl)+'» (oppure «Collega i 4 conti») per aprire la finestrella e spuntarlo.\nLa firma resta su '+(S.account?whoShort(roleOf(S.account)):'nessun conto')+'.','warn');
+  if(ACC.asking){
+    status('La finestrella di MetaMask è già aperta: spunta '+whoShort(rl)+' ('+want+') e conferma.\nLa firma resta su '+(S.account?whoShort(roleOf(S.account)):'nessun conto')+'.','warn',true);
     return;
   }
-  status('Apro la finestrella di MetaMask: spunta '+whoShort(rl)+' ('+want+') e conferma…','warn');
+  ACC.asking=true;
+  status('Stai consultando '+whoShort(rl)+': '+want+'.\nQuesto conto non è collegato a questa pagina: per firmare con questo conto serve collegarlo in MetaMask. Apro subito la finestrella: spunta '+whoShort(rl)+' ('+want+') e conferma.\nLa firma resta su '+(S.account?whoShort(roleOf(S.account)):'nessun conto')+' finché non confermi.','warn',true);
   window.ethereum.request({method:'eth_requestAccounts'}).then(function(){
     return refreshAccount();
   }).then(function(){
+    ACC.asking=false;
     if(findInAccounts(want)){
       S.view=want;S.viewPinned=true;S.account=findInAccounts(want);S.manual=true;saveAccount(S.account);S.waitSwitch=true;render();
+      status('Conto collegato e attivo per la firma: '+whoShort(rl)+' ('+findInAccounts(want)+'). Rileggo lo stato on-chain…','ok',true);
       return readState().then(function(){maybeResume()});
     }
-    status('Nella finestrella di MetaMask spunta il conto '+whoShort(rl)+' ('+want+') e conferma: non risulta ancora tra i conti collegati a questa pagina.','warn');
+    status('Nella finestrella di MetaMask non hai spuntato '+whoShort(rl)+' ('+want+'): il conto resta in consultazione (indirizzo e stato on-chain qui sopra) e la firma resta su '+(S.account?whoShort(roleOf(S.account)):'nessun conto')+'.\nPer riprovare tocca di nuovo «'+btnName(rl)+'»: riapro la finestrella.','warn',true);
   }).catch(function(e){
+    ACC.asking=false;
     var m=(e&&e.message)||String(e);
-    if(/denied|rejected|cancel/i.test(m))m='Finestrella chiusa senza conferma.';
-    status('Collegamento non riuscito: '+m+'\nNella finestrella di MetaMask spunta '+whoShort(rl)+' ('+want+') e conferma.','warn');
+    if(/denied|rejected|cancel/i.test(m))m='Finestrella chiusa senza conferma';
+    status('Collegamento non riuscito: '+m+'.\n'+whoShort(rl)+' resta in consultazione (indirizzo e stato on-chain qui sopra) e la firma resta su '+(S.account?whoShort(roleOf(S.account)):'nessun conto')+'.\nPer riprovare tocca di nuovo «'+btnName(rl)+'»: riapro la finestrella di MetaMask.','warn',true);
   });
 }
 function copyText(t){
@@ -1715,19 +1739,19 @@ $('btnCopyQuarto').onclick=function(){
   copyText(a).then(function(){status('Indirizzo del Quarto wallet copiato: '+a,'ok')}).catch(function(){status('Copia non riuscita: l\'indirizzo del Quarto wallet è '+a,'warn')});
 };
 $('btnConnectAll').onclick=function(){
-  if(!isMetaMask()){status('Apri questa pagina dentro il browser di MetaMask.','warn');return}
-  status('Apro la finestrella di MetaMask: spunta tutti e quattro i conti (c1, KFK Nodo, Terzo wallet, Quarto wallet) e conferma…','warn');
+  if(!isMetaMask()){status('Apri questa pagina dentro il browser di MetaMask.','warn',true);return}
+  status('Apro la finestrella di MetaMask: spunta tutti e quattro i conti (c1, KFK Nodo, Terzo wallet, Quarto wallet) e conferma…','warn',true);
   window.ethereum.request({method:'eth_requestAccounts'}).then(function(){
     return refreshAccount();
   }).then(function(){
     var l=validAccounts(S.accounts),names=l.map(function(a){return whoShort(roleOf(a))||short(a)});
-    if(!l.length){status('Nessun conto collegato: nella finestrella di MetaMask spunta c1, KFK Nodo, Terzo wallet e Quarto wallet e conferma.','warn');return}
-    status('Conti collegati ('+l.length+'): '+names.join(', ')+'.'+(l.length<4?' Se ne manca qualcuno, riprova «Collega i 4 conti» e spunta tutti e quattro nella finestrella.':' Ora tocca il pulsante del conto che ti serve: lo switch funziona senza uscire dalla pagina.'),l.length>=4?'ok':'warn');
+    if(!l.length){status('Nessun conto collegato: nella finestrella di MetaMask spunta c1, KFK Nodo, Terzo wallet e Quarto wallet e conferma.','warn',true);return}
+    status('Conti collegati ('+l.length+'): '+names.join(', ')+'.'+(l.length<4?' Se ne manca qualcuno, riprova «Collega i 4 conti» e spunta tutti e quattro nella finestrella.':' Ora tocca il pulsante del conto che ti serve: lo switch funziona senza uscire dalla pagina.'),l.length>=4?'ok':'warn',true);
     return readState().then(function(){maybeResume()});
   }).catch(function(e){
     var m=(e&&e.message)||String(e);
     if(/denied|rejected|cancel/i.test(m))m='Finestrella chiusa senza conferma.';
-    status('Collegamento non riuscito: '+m,'warn');
+    status('Collegamento non riuscito: '+m+'\nNella finestrella di MetaMask spunta c1, KFK Nodo, Terzo wallet e Quarto wallet e conferma.','warn',true);
   });
 };
 $('btnRestakeNodo').onclick=function(){restakeWallet('nodo')};
@@ -1804,6 +1828,36 @@ function maybeResume(){
 }
 document.addEventListener('visibilitychange',function(){if(!document.hidden){refreshAccount().then(function(){return readState()}).then(maybeResume).catch(function(){})}});
 setInterval(function(){if(!S.busy&&!document.hidden)readState().then(maybeResume).catch(function(){})},20000);
+})();
+</script>
+<script>
+/* v11: pulsantino «Aggiorna all'ultima versione».
+   Compare quando si arriva in fondo alla pagina (soglia di tolleranza). Non ricarica da sola, così non
+   interrompe una firma in corso: al tocco ricarica con ?v=Date.now() mantenendo l'hash. Si chiude con ×. */
+(function(){
+  'use strict';
+  var bar=document.getElementById('updBar'),go=document.getElementById('updGo'),x=document.getElementById('updX');
+  if(!bar||!go||!x)return;
+  var TOL=160,closed=false,raf=0;
+  function pageH(){var b=document.body,d=document.documentElement;return Math.max(b?b.scrollHeight:0,d?d.scrollHeight:0);}
+  function viewH(){return window.innerHeight||(document.documentElement?document.documentElement.clientHeight:0)||0;}
+  function scrollY(){return window.pageYOffset||(document.documentElement?document.documentElement.scrollTop:0)||0;}
+  function update(){
+    var on=!closed&&pageH()>viewH()+TOL&&(scrollY()+viewH())>=(pageH()-TOL);
+    if(on){if(!bar.classList.contains('show'))bar.classList.add('show');if(document.body)document.body.classList.add('upd-on');}
+    else{if(bar.classList.contains('show'))bar.classList.remove('show');if(document.body)document.body.classList.remove('upd-on');}
+  }
+  function soon(){if(raf)return;raf=(window.requestAnimationFrame||function(f){return setTimeout(f,100)})(function(){raf=0;update();});}
+  window.addEventListener('scroll',soon,{passive:true});
+  window.addEventListener('resize',soon);
+  window.addEventListener('orientationchange',soon);
+  window.addEventListener('load',update);
+  go.addEventListener('click',function(){
+    var p=location.pathname||'/';
+    location.href=p+'?v='+Date.now()+(location.hash||'');
+  });
+  x.addEventListener('click',function(){closed=true;update();});
+  update();
 })();
 </script>
 </body>

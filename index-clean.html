@@ -2987,6 +2987,13 @@
     .status-dot::after { display: none; }
   }
 .v176-gfield{display:flex;flex-direction:column;gap:4px;flex:1 1 140px;min-width:0}.v176-gfield.v176-gwide{flex:2 1 240px}.v176-gfield>span{font-size:.72rem;color:var(--muted);line-height:1.2}.v176-gfield input{width:100%;flex:0 0 auto!important;height:40px;min-height:40px;padding:7px 9px;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:8px;box-sizing:border-box}
+/* v17.10: pulsantino «Aggiorna all'ultima versione» — compare quando si arriva in fondo alla pagina */
+.updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9000;display:none;align-items:center;gap:2px;padding:5px 5px 5px 4px;border-radius:999px;background:rgba(14,22,38,.94);border:1px solid var(--cyan,#38bdf8);box-shadow:0 8px 24px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);max-width:calc(100vw - 20px)}
+.updbar.show{display:flex}
+.updbar button{border:0;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.updbar #updGo{background:var(--cyan,#38bdf8);color:#04212f;padding:8px 13px;font-size:.8rem}
+.updbar #updX{background:transparent;color:var(--muted,#8ea3c2);font-size:1.15rem;line-height:1;padding:6px 9px}
+body.upd-on{padding-bottom:86px}
 </style>
 <style data-kfk-trend="1">
 .kt-h { margin: 14px 0 6px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted2); font-weight: 800; }
@@ -5936,7 +5943,7 @@
     </div>
   </section>
 
-  <div class="footer-note">KROFKRAM v17.6 — <strong>KFK Platform</strong> · <a href="https://krofkram.github.io/" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">https://krofkram.github.io/</a> · Web App PWA non-custodial con protezioni anti-phishing, CSP e guardia URL/XSS. Referral 1 livello diretto, KFKReferralRegistry &amp; Wallet #1 Fondatore, Wizard Deploy KFKToken (Fixed/MAX_SUPPLY, max 0.50%), kfkAutoGate e Paper Trading netto fee.</div>
+  <div class="footer-note">KROFKRAM v17.6 — <strong>KFK Platform</strong> · <a href="https://krofkram.github.io/" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">https://krofkram.github.io/</a> · Web App PWA non-custodial con protezioni anti-phishing, CSP e guardia URL/XSS. Referral 1 livello diretto, KFKReferralRegistry &amp; Wallet #1 Fondatore, Wizard Deploy KFKToken (Fixed/MAX_SUPPLY, max 0.50%), kfkAutoGate e Paper Trading netto fee. <span style="color:var(--cyan,#38bdf8);font-weight:700;">Scorri fino in fondo alla pagina</span> per il pulsantino «Aggiorna all'ultima versione»: ricarica l'app con un parametro anti-cache mantenendo l'hash e non si ricarica da sola.</div>
 </main>
 
 <!-- MODAL CONNECT WALLET -->
@@ -6407,6 +6414,7 @@ contract KFKToken {
   }
   let state = loadState();
   let connectedAccount = null;
+  let acctStripManual = false; // v17.10: conto scelto a mano dall'utente nella striscia (o con «Connect Wallet»)
   let connectedAccountsList = [];
   let autoMineTimer = null;
   let balanceCache = {};
@@ -6823,9 +6831,19 @@ contract KFKToken {
   function acctStripPick(list) {
     const l = (Array.isArray(list) ? list : []).filter(acctStripIsAddr);
     if (!l.length) return null;
-    if (acctStripIsAddr(connectedAccount)) { const c = l.find(a => a.toLowerCase() === connectedAccount.toLowerCase()); if (c) return c; }
-    const sv = acctStripSaved();
-    if (sv) { const s = l.find(a => a.toLowerCase() === sv.toLowerCase()); if (s) return s; }
+    const find = a => acctStripIsAddr(a) ? (l.find(x => x.toLowerCase() === a.toLowerCase()) || null) : null;
+    // v17.10: un conto estraneo (es. Account 1 di MetaMask, 0x8c68…1e88) non diventa attivo da solo.
+    // Ordine: conto attivo se ancora collegato -> ultimo salvato (kfk_active_account_v1) -> c1 -> primo conto noto
+    // (c1, KFK Nodo, Terzo, Quarto) -> solo se nessun conto noto è collegato, il primo estraneo.
+    // Un conto estraneo resta attivo solo se l'utente lo ha scelto a mano (acctStripManual).
+    const known = acctStripKnown().map(k => String(k.addr).toLowerCase());
+    const isKnown = a => known.indexOf(String(a || "").toLowerCase()) >= 0;
+    const anyKnown = l.some(isKnown);
+    const ok = a => isKnown(a) || acctStripManual || !anyKnown;
+    let p = find(connectedAccount); if (p && ok(p)) return p;
+    p = find(acctStripSaved()); if (p && ok(p)) return p;
+    p = find(PRIMARY_WALLET); if (p) return p;
+    p = l.find(isKnown); if (p) return p;
     return l[0];
   }
   function renderAcctStrip() {
@@ -6852,6 +6870,7 @@ contract KFKToken {
   }
   function setHeaderAccount(addr, label) {
     if (!acctStripIsAddr(addr)) return;
+    acctStripManual = true; // scelta esplicita dell'utente: resta attiva finché quel conto è collegato
     connectedAccount = addr;
     acctStripSave(addr);
     updateConnectionUI();
@@ -7709,7 +7728,8 @@ contract KFKToken {
       throw new Error("Il wallet non ha autorizzato un indirizzo EVM valido.");
     }
     connectedAccountsList = accounts.filter(acctStripIsAddr);
-    connectedAccount = accounts[0];
+    connectedAccount = acctStripPick(connectedAccountsList) || accounts[0];
+    acctStripManual = true;
     acctStripSave(connectedAccount);
     updateConnectionUI();
     renderAcctStrip();
@@ -7720,12 +7740,13 @@ contract KFKToken {
 
   function applyConnectedAccounts(accounts, opts) {
     connectedAccountsList = (Array.isArray(accounts) ? accounts : []).filter(acctStripIsAddr);
-    // opts.preferSaved (lettura passiva all'avvio): si riprende il conto scelto se e' ancora collegato.
-    // Senza preferSaved (accountsChanged di MetaMask): vale il conto attivo in MetaMask, cioe' accounts[0].
-    const preferSaved = !!(opts && opts.preferSaved);
-    let pick = null;
-    if (preferSaved) pick = acctStripPick(connectedAccountsList);
-    else pick = connectedAccountsList[0] || null;
+    // v17.10: accounts[0] di MetaMask NON decide più il conto attivo: dopo una firma MetaMask può spostarsi su un
+    // conto estraneo (es. Account 1, 0x8c68…1e88). Vale acctStripPick: conto attivo se ancora collegato ->
+    // ultimo salvato -> c1 -> primo conto noto (c1, KFK Nodo, Terzo, Quarto) -> solo allora il primo estraneo.
+    // Un conto estraneo resta elencato nella striscia e diventa attivo solo se l'utente lo tocca.
+    // Stessa regola per accountsChanged, per connect e per la lettura passiva all'avvio (opts.preferSaved).
+    const pick = acctStripPick(connectedAccountsList);
+    acctStripManual = !!(acctStripManual && pick && acctStripIsAddr(connectedAccount) && String(pick).toLowerCase() === String(connectedAccount).toLowerCase());
     connectedAccount = pick;
     if (pick) acctStripSave(pick);
     updateConnectionUI();
@@ -22042,6 +22063,41 @@ function start(){
 }
 window.__KFK_TREND__={version:'v1',refresh:refresh,state:function(){return JSON.parse(JSON.stringify(state,(k,v)=>typeof v==='bigint'?v.toString():v))}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+<!-- v17.10: pulsantino «Aggiorna all'ultima versione» quando si arriva in fondo -->
+<div class="updbar" id="updBar" role="region" aria-label="Aggiorna la pagina all'ultima versione">
+  <button type="button" id="updGo">Aggiorna all'ultima versione</button>
+  <button type="button" id="updX" aria-label="Chiudi il pulsantino di aggiornamento" title="Chiudi">×</button>
+</div>
+<script data-kfk-upd="1">
+/* v17.10: pulsantino «Aggiorna all'ultima versione».
+   Compare quando si arriva in fondo alla pagina (soglia di tolleranza). Non ricarica da sola, così non
+   interrompe una firma in corso: al tocco ricarica con ?v=Date.now() mantenendo l'hash. Si chiude con ×. */
+(function(){
+  'use strict';
+  var bar=document.getElementById('updBar'),go=document.getElementById('updGo'),x=document.getElementById('updX');
+  if(!bar||!go||!x)return;
+  var TOL=160,closed=false,raf=0;
+  function pageH(){var b=document.body,d=document.documentElement;return Math.max(b?b.scrollHeight:0,d?d.scrollHeight:0);}
+  function viewH(){return window.innerHeight||(document.documentElement?document.documentElement.clientHeight:0)||0;}
+  function scrollY(){return window.pageYOffset||(document.documentElement?document.documentElement.scrollTop:0)||0;}
+  function update(){
+    var on=!closed&&pageH()>viewH()+TOL&&(scrollY()+viewH())>=(pageH()-TOL);
+    if(on){if(!bar.classList.contains('show'))bar.classList.add('show');if(document.body)document.body.classList.add('upd-on');}
+    else{if(bar.classList.contains('show'))bar.classList.remove('show');if(document.body)document.body.classList.remove('upd-on');}
+  }
+  function soon(){if(raf)return;raf=(window.requestAnimationFrame||function(f){return setTimeout(f,100)})(function(){raf=0;update();});}
+  window.addEventListener('scroll',soon,{passive:true});
+  window.addEventListener('resize',soon);
+  window.addEventListener('orientationchange',soon);
+  window.addEventListener('load',update);
+  go.addEventListener('click',function(){
+    var p=location.pathname||'/';
+    location.href=p+'?v='+Date.now()+(location.hash||'');
+  });
+  x.addEventListener('click',function(){closed=true;update();});
+  update();
 })();
 </script>
 </body>
