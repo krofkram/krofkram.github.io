@@ -96,6 +96,10 @@ input.num{display:block;width:100%;min-height:48px;margin:4px 0 2px;padding:10px
 .card.stop h2{color:#fecaca}
 .btn.err{background:#7f1d1d;border-color:#ef4444;color:#fee2e2}
 .btn.err:disabled{background:#3a1313;border-color:rgba(239,68,68,.4);color:#fca5a5}
+.btn.warn{background:#78350f;border-color:#f59e0b;color:#fef3c7}
+.btn.warn:disabled{background:#3a2a13;border-color:rgba(245,158,11,.4);color:#fcd34d}
+.stop-pause{margin-top:8px;padding:10px 12px;border-radius:12px;border:1px dashed #f59e0b;background:rgba(245,158,11,.08)}
+.stop-pause .note{margin:6px 0 0}
 .stopbox{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:10px 0;background:var(--card2)}
 .stopbox h3{font-size:.93rem;margin:0 0 4px}
 .stopnote{font-size:.83rem;color:var(--mut);line-height:1.45;margin:2px 0 6px}
@@ -121,7 +125,7 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
 <div class="top">
   <div>
     <h1>KROFKRAM · Wallet operativi</h1>
-    <small>Firme guidate su Base Mainnet · pool v2 · <span class="ver" id="ver">v9</span></small>
+    <small>Firme guidate su Base Mainnet · pool v2 · <span class="ver" id="ver">v10</span></small>
   </div>
   <span class="pill" id="netPill">rete…</span>
 </div>
@@ -280,6 +284,7 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
   <p class="small">Con questi cinque passi: il KFK Nodo è il referral diretto di c1 (prima linea) ed è "gestito da c1" nel pool v2; il terzo wallet è referral del KFK Nodo (seconda linea) ed è anch'esso "gestito da c1". Così tutti e due possono fare stake ma ogni uscita arriva a c1. Dopo si passa allo stake di prova con i KFK inviati da c1.</p>
   <p class="small">Da v9 c'è anche il <strong>Quarto wallet (Account 4)</strong>: passi 10-12 (gas da c1, «gestito da c1», registrazione con c1 come referente) e passi 13-14 (KFK di prova e stake). È la prima linea di c1 come il KFK Nodo, con restake continuo e, in caso di STOP, tutto verso c1. Nella card «Faucet settimanale» si manda una piccola goccia di KFK ai tre wallet, con l'opzione di rimetterla subito in stake.</p>
   <p class="small">Nella card «Stake di prova e restake»: c1 manda i KFK di prova, poi ogni wallet fa approve + stake sul pool v2. Quando ci sono premi, «Claim e rimetti in stake» fa claim dal wallet, c1 rimanda il netto al wallet e il wallet lo rimette in stake.</p>
+  <p class="small">Da v10 nella card rossa STOP, accanto a STOP, c'è <strong>Pausa</strong> per ogni wallet: le stesse operazioni sui saldi (withdraw di tutto lo stake, approve(pool v2, 0), claim se spuntato, KFK rimasto a c1), ma senza cancellare nulla. Lo stato «in pausa» resta salvato solo su questo telefono (<span class="mono">kfk_paused_v1</span>) e con <strong>Riprendi</strong> il wallet torna in stake quando vuoi. Lo STOP invece fa le stesse operazioni e poi pulisce i dati locali, compreso lo stato di pausa.</p>
   <details>
     <summary>Dettagli tecnici (per verifica su Basescan)</summary>
     <p class="mono" style="font-size:.76rem;margin-top:6px">
@@ -329,6 +334,7 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
   <div class="stopbox">
     <div class="top"><h3>3. Ferma un wallet</h3><span class="pill" id="stopArmedPill">non sbloccato</span></div>
     <p class="stopnote">Un pulsante per wallet, come per il claim. Ogni pulsante si accende solo con lo STOP sbloccato e il conto collegato a MetaMask; poi chiede un'ultima conferma con il riepilogo delle transazioni.</p>
+    <p class="stopnote">Accanto a <strong>STOP</strong> c'è <strong>Pausa</strong>: fa le <strong>stesse identiche operazioni sui saldi</strong> (stake a 0, approvazione a 0, KFK a c1) ma <strong>non cancella nulla</strong>. Lo stato «in pausa» resta salvato solo su questo telefono e potrai riprendere quando vuoi con il pulsante <strong>Riprendi</strong> nel riquadro del wallet.</p>
     <div class="stop-wbox" id="stopBoxC1">
       <div class="wbox-head"><span class="wname">c1 · fondatore <span class="mono">0x1030…97c1</span></span><span class="pill" id="stopPillC1">lettura…</span></div>
       <div class="wgrid">
@@ -340,6 +346,12 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
       </div>
       <div class="note" id="stopPlanC1">—</div>
       <button class="btn err big" id="btnStopC1" type="button" disabled>STOP · bloccato</button>
+      <button class="btn warn big" id="btnPauseC1" type="button" disabled>Pausa · bloccato</button>
+      <div class="stop-pause" id="stopPauseC1" hidden>
+        <span class="pill warn" id="stopPausePillC1">in pausa</span>
+        <div class="note" id="stopPauseNoteC1">—</div>
+        <button class="btn ok big" id="btnResumeC1" type="button">Riprendi</button>
+      </div>
     </div>
     <div class="stop-wbox" id="stopBoxNodo">
       <div class="wbox-head"><span class="wname">KFK Nodo (Account 2) <span class="mono">0x5649…71d6</span></span><span class="pill" id="stopPillNodo">lettura…</span></div>
@@ -352,6 +364,12 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
       </div>
       <div class="note" id="stopPlanNodo">—</div>
       <button class="btn err big" id="btnStopNodo" type="button" disabled>STOP · bloccato</button>
+      <button class="btn warn big" id="btnPauseNodo" type="button" disabled>Pausa · bloccato</button>
+      <div class="stop-pause" id="stopPauseNodo" hidden>
+        <span class="pill warn" id="stopPausePillNodo">in pausa</span>
+        <div class="note" id="stopPauseNoteNodo">—</div>
+        <button class="btn ok big" id="btnResumeNodo" type="button">Riprendi</button>
+      </div>
     </div>
     <div class="stop-wbox" id="stopBoxTerzo">
       <div class="wbox-head"><span class="wname">Terzo wallet (Account 3) <span class="mono">0x6c7c…a38b</span></span><span class="pill" id="stopPillTerzo">lettura…</span></div>
@@ -364,6 +382,12 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
       </div>
       <div class="note" id="stopPlanTerzo">—</div>
       <button class="btn err big" id="btnStopTerzo" type="button" disabled>STOP · bloccato</button>
+      <button class="btn warn big" id="btnPauseTerzo" type="button" disabled>Pausa · bloccato</button>
+      <div class="stop-pause" id="stopPauseTerzo" hidden>
+        <span class="pill warn" id="stopPausePillTerzo">in pausa</span>
+        <div class="note" id="stopPauseNoteTerzo">—</div>
+        <button class="btn ok big" id="btnResumeTerzo" type="button">Riprendi</button>
+      </div>
     </div>
     <div class="stop-wbox" id="stopBoxQuarto">
       <div class="wbox-head"><span class="wname">Quarto wallet (Account 4) <span class="mono">0xeebd…0691</span></span><span class="pill" id="stopPillQuarto">lettura…</span></div>
@@ -376,6 +400,12 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
       </div>
       <div class="note" id="stopPlanQuarto">—</div>
       <button class="btn err big" id="btnStopQuarto" type="button" disabled>STOP · bloccato</button>
+      <button class="btn warn big" id="btnPauseQuarto" type="button" disabled>Pausa · bloccato</button>
+      <div class="stop-pause" id="stopPauseQuarto" hidden>
+        <span class="pill warn" id="stopPausePillQuarto">in pausa</span>
+        <div class="note" id="stopPauseNoteQuarto">—</div>
+        <button class="btn ok big" id="btnResumeQuarto" type="button">Riprendi</button>
+      </div>
     </div>
     <div id="stopExtras"></div>
     <label class="lbl" for="stopOtherAddr">Altro wallet (per esempio un quinto wallet collegato in futuro)</label>
@@ -393,7 +423,7 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
 
   <div class="stopbox" id="stopLocalBox">
     <div class="top"><h3>5. Dati locali di questa pagina</h3><span class="pill" id="stopLocalPill">—</span></div>
-    <p class="stopnote">Alla fine di ogni STOP la pagina cancella da sola i dati locali: il conto ricordato (<span class="mono">kfk_wo_acct_v1</span> e <span class="mono">kfk_active_account_v1</span>, condivisa con l'app) e le altre chiavi <span class="mono">kfk_wo_…</span> / <span class="mono">kfk_active_…</span> / <span class="mono">kfk_faucet_…</span>. Il PIN resta salvato solo su questo telefono.</p>
+    <p class="stopnote">Alla fine di ogni STOP la pagina cancella da sola i dati locali: il conto ricordato (<span class="mono">kfk_wo_acct_v1</span> e <span class="mono">kfk_active_account_v1</span>, condivisa con l'app) e le altre chiavi <span class="mono">kfk_wo_…</span> / <span class="mono">kfk_active_…</span> / <span class="mono">kfk_faucet_…</span> / <span class="mono">kfk_paused_…</span> (lo stato di pausa, se c'è). Il PIN resta salvato solo su questo telefono. La <strong>Pausa</strong> invece non cancella niente: PIN, conto ricordato e stato di pausa restano.</p>
     <button class="btn mini" id="btnStopWipe" type="button">Pulisci ora i dati locali</button>
     <div class="note" id="stopWipeNote">—</div>
   </div>
@@ -791,7 +821,7 @@ function stopPinClear(){try{localStorage.removeItem(STOP_PIN_KEY)}catch(e){}}
 function stopPinCheck(pin){var o=stopPinGet();if(!o)return Promise.resolve(false);return stopPinHash(pin,o.salt).then(function(h){return h===o.hash})}
 function stopUnlockReset(){STOP.unlocked=false;STOP.until=0}
 function stopIsUnlocked(){if(!STOP.unlocked)return false;if(Date.now()>STOP.until){stopUnlockReset();return false}return true}
-function stopLocalKeys(){var out=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&(/^kfk_wo_/.test(k)||/^kfk_active_/.test(k)||/^kfk_faucet_/.test(k)))out.push(k)}}catch(e){}return out}
+function stopLocalKeys(){var out=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&(/^kfk_wo_/.test(k)||/^kfk_active_/.test(k)||/^kfk_faucet_/.test(k)||/^kfk_paused_/.test(k)))out.push(k)}}catch(e){}return out}
 function stopWipeLocal(){var removed=[];stopLocalKeys().forEach(function(k){try{localStorage.removeItem(k);removed.push(k)}catch(e){}});S.manual=false;return removed}
 function stopOptClaim(){var e=$('stopOptClaim');return !!(e&&e.checked)}
 function stopOptSweep(){var e=$('stopOptSweep');return !!(e&&e.checked)}
@@ -859,7 +889,9 @@ function stopExtraBox(a){
   var head=document.createElement('div');head.className='wbox-head';
   var nm=document.createElement('span');nm.className='wname';nm.textContent='Altro wallet ';var mo=document.createElement('span');mo.className='mono';mo.textContent=a;nm.appendChild(mo);
   var pill=document.createElement('span');
+  var pa=pauseOf(a);
   if(!d){pill.className='pill';pill.textContent='lettura…'}
+  else if(pa){pill.className='pill warn';pill.textContent='in pausa'}
   else if(!linked){pill.className='pill warn';pill.textContent='non collegato'}
   else if(!plan.txs.length){pill.className='pill acc';pill.textContent='niente da fermare'}
   else if(unl){pill.className='pill err';pill.textContent='armato'}
@@ -870,10 +902,21 @@ function stopExtraBox(a){
     var wk=document.createElement('div');wk.className='wk';var l=document.createElement('span');l.className='lbl';l.textContent=p[0];var v=document.createElement('span');v.className='val';v.textContent=p[1];wk.appendChild(l);wk.appendChild(v);grid.appendChild(wk);
   });
   box.appendChild(grid);
-  var note=document.createElement('div');note.className='note';note.textContent=stopPlanText(a,plan,linked);box.appendChild(note);
+  var note=document.createElement('div');note.className='note';note.textContent=stopPlanText(a,plan,linked)+(pa?' '+pauseText(a,pa,d):'');box.appendChild(note);
   var b=document.createElement('button');b.type='button';b.className='btn err big';b.textContent='STOP '+short(a)+(unl?'':' · bloccato');b.disabled=!can;
   b.onclick=function(){stopWallet(a)};
   box.appendChild(b);
+  var pb=document.createElement('button');pb.type='button';pb.className='btn warn big';pb.textContent='Pausa '+short(a)+(unl?'':' · bloccato');pb.disabled=!can;
+  pb.onclick=function(){pauseWallet(a)};
+  box.appendChild(pb);
+  if(pa){
+    var pw=document.createElement('div');pw.className='stop-pause';
+    var pp=document.createElement('span');pp.className='pill warn';pp.textContent='in pausa';pw.appendChild(pp);
+    var pn=document.createElement('div');pn.className='note';pn.textContent=pauseText(a,pa,d);pw.appendChild(pn);
+    var rb=document.createElement('button');rb.type='button';rb.className='btn ok big';rb.textContent='Riprendi';rb.disabled=Boolean(S.busy||STOP.busy);
+    rb.onclick=function(){resumeWallet(a)};pw.appendChild(rb);
+    box.appendChild(pw);
+  }
   return box;
 }
 function renderStop(){
@@ -898,16 +941,22 @@ function renderStop(){
     set('stopPayout'+cap,S.loaded&&d?stopToLabel(a):'—');
     var can=Boolean(S.loaded&&d&&unl&&linked&&isMetaMask()&&S.chainId===CFG.chainHex&&!S.busy&&!STOP.busy&&plan.txs.length>0);
     var box=$('stopBox'+cap);if(box)box.className='stop-wbox'+(can?' armed':'');
+    var pa=pauseOf(a);
     var pl=$('stopPill'+cap);
     if(pl){
       if(!S.loaded){pl.textContent='lettura…';pl.className='pill'}
+      else if(pa){pl.textContent='in pausa';pl.className='pill warn'}
       else if(!linked){pl.textContent='non collegato';pl.className='pill warn'}
       else if(!plan.txs.length){pl.textContent='niente da fermare';pl.className='pill acc'}
       else if(unl){pl.textContent='armato';pl.className='pill err'}
       else {pl.textContent='da fermare · bloccato';pl.className='pill warn'}
     }
-    var note=$('stopPlan'+cap);if(note)note.textContent=stopPlanText(a,plan,linked);
+    var note=$('stopPlan'+cap);if(note)note.textContent=stopPlanText(a,plan,linked)+(pa?' '+pauseText(a,pa,d):'');
     var b=$('btnStop'+cap);if(b){b.disabled=!can;b.textContent='STOP '+stopBtnName(a)+(unl?'':' · bloccato')}
+    var pbt=$('btnPause'+cap);if(pbt){pbt.disabled=!can;pbt.textContent='Pausa '+stopBtnName(a)+(unl?'':' · bloccato')}
+    var pbox=$('stopPause'+cap);if(pbox)pbox.hidden=!pa;
+    var pnote=$('stopPauseNote'+cap);if(pa&&pnote)pnote.textContent=pauseText(a,pa,d);
+    var rbt=$('btnResume'+cap);if(rbt)rbt.disabled=Boolean(S.busy||STOP.busy)
   });
   var sm=$('stopSummary');
   if(sm){
@@ -1057,6 +1106,129 @@ function stopRun(a,plan){
   });
 }
 
+// ---------------- PAUSA (v10): stesse operazioni dello STOP sui saldi, ma senza cancellare nulla ----------------
+// Stato salvato solo su questo telefono: { "<wallet>": { ts: <data pausa>, staked: "<wei stake ritirato>" } }
+var PAUSE_KEY='kfk_paused_v1';
+function pauseAll(){try{var r=localStorage.getItem(PAUSE_KEY);if(!r)return {};var o=JSON.parse(r);return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}}catch(e){return {}}}
+function pauseSave(all){try{if(!all||!Object.keys(all).length)localStorage.removeItem(PAUSE_KEY);else localStorage.setItem(PAUSE_KEY,JSON.stringify(all))}catch(e){}}
+function pauseOf(a){var all=pauseAll();return all[low(a)]||null}
+function pauseSet(a,staked){var all=pauseAll();all[low(a)]={ts:Date.now(),staked:String(staked||0n)};pauseSave(all)}
+function pauseClear(a){var all=pauseAll();if(all[low(a)]){delete all[low(a)];pauseSave(all)}}
+function pauseWhen(ts){try{return new Date(ts).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return String(ts)}}
+function pauseText(a,pa,d){
+  var bits=['In pausa dal '+pauseWhen(pa.ts)+' (stake ritirato: '+fmtKfk(BigInt(pa.staked||0))+(d&&d.staked>0n?'; ora in stake: '+fmtKfk(d.staked):'')+').'];
+  if(d&&d.staked>0n)bits.push('Risulta già di nuovo in stake: «Riprendi» toglie lo stato di pausa.');
+  else bits.push('«Riprendi» lo rimette in stake (approve + stake del saldo del wallet), quando vuoi.');
+  return bits.join(' ');
+}
+function pauseWallet(a){
+  var name=stopWho(a);
+  if(STOP.busy||S.busy){stopSetStatus('Attendi: una firma è già in corso.','warn');return}
+  if(!isMetaMask()){stopSetStatus('Apri questa pagina dentro il browser di MetaMask.','warn');return}
+  if(!stopIsUnlocked()){stopSetStatus('STOP bloccato: prima sbloccalo al punto 1 con il PIN oppure con l\'indirizzo di c1: poi puoi mettere in pausa o fermare.','err');renderStop();return}
+  if(S.chainId!==CFG.chainHex){stopSetStatus('Sei su un\'altra rete: passa a Base in MetaMask.','warn');return}
+  if(!findInAccounts(a)){stopSetStatus('Per mettere in pausa '+name+' da qui il conto deve essere tra quelli collegati a MetaMask: tocca «Collega i 4 conti» e spuntalo, poi riprova.','err');return}
+  var plan=stopPlanFor(a);
+  if(!plan.known){stopSetStatus('Stato di '+name+' non ancora letto: attendi un attimo e riprova.','warn');return}
+  if(!plan.txs.length){stopSetStatus('Niente da mettere in pausa per '+name+': stake 0, approvazione 0'+(stopData(a).earned>0n?', premi non incassati (se vuoi incassarli usa «Claim e rimetti in stake»)':'')+'.','warn');return}
+  var text='Stai per mettere in pausa '+name+' ('+a+').\n\n'+plan.txs.map(function(t,i){return (i+1)+') '+t.desc}).join('\n')
+    +'\n\nSono le stesse operazioni dello STOP: stake 0, approvazione 0, il KFK va a '+short(plan.to)+'. La differenza: la pausa NON cancella nulla (PIN, conto ricordato e stato di pausa restano su questo telefono) e potrai riprendere quando vuoi con il pulsante «Riprendi» nel riquadro di '+name+'.\n\nOgni transazione chiede conferma in MetaMask. Se MetaMask firma da un altro conto, la transazione viene fermata subito.';
+  askConfirm('Pausa '+name+' — ultima conferma',text,'Conferma pausa').then(function(ok){
+    if(!ok){stopSetStatus('Pausa annullata: non ho firmato nulla e non ho cambiato niente.','warn');return}
+    return pauseRun(a,plan);
+  });
+}
+function pauseRun(a,plan){
+  STOP.busy=true;S.busy=true;S.auto=false;
+  var name=stopWho(a),acc=findInAccounts(a)||a,stakedBefore=0n;
+  try{var d0=stopData(a);stakedBefore=d0?d0.staked:0n}catch(e){}
+  S.account=acc;S.view=acc;S.viewPinned=false;S.manual=true;render();
+  var done=[],i=0,txs=plan.txs.slice();
+  stopSetStatus('Pausa '+name+': conferma in MetaMask…','warn');
+  function step(){
+    if(i>=txs.length)return Promise.resolve();
+    var t=txs[i++];
+    var go=t.dyn?t.dyn():Promise.resolve(t);
+    return go.then(function(tx){
+      if(!tx)return step();
+      stopSetStatus('Pausa '+name+' ('+i+'/'+txs.length+'): '+tx.desc+' — conferma in MetaMask…','warn');
+      return send(tx.label,tx.to,tx.data,'0x0').then(function(){done.push(tx.desc||t.desc);return step()});
+    });
+  }
+  return step().then(function(){return readState()}).then(function(){return Promise.all((S.xList||[]).map(function(k){return readStopAddr(k).catch(function(){})}))}).then(function(){
+    STOP.busy=false;S.busy=false;
+    // niente pulizia e niente chiusura dello sblocco: resta fino alla sua scadenza normale
+    pauseSet(a,stakedBefore);
+    var d=stopData(a)||{staked:0n,kfk:0n,earned:0n,allow:0n};
+    var did=done.length?done.join('; '):'nessuna transazione';
+    var not=[];
+    if(!plan.txs.some(function(t){return t.k==='withdraw'}))not.push('non c\'era stake da togliere');
+    if(!plan.txs.some(function(t){return t.k==='approve0'}))not.push('l\'approvazione al pool era già a zero');
+    if(d.earned>0n&&!stopOptClaim())not.push('premi maturati '+fmtKfk(d.earned)+' NON incassati: restano nel pool per questo wallet (puoi incassarli con «Claim e rimetti in stake» o con un altro STOP)');
+    if(!same(a,CFG.c1)&&d.kfk>0n&&!stopOptSweep())not.push('KFK rimasto nel wallet ('+fmtKfk(d.kfk)+') NON spostato: resta nel wallet');
+    not.push('il bot in standby non si ferma da qui: per fermarlo metti KFK_REAL_KILL_SWITCH=true nei Secrets del repo privato (il bot si ferma al giro successivo, ogni 15 minuti)');
+    var left=Math.max(0,Math.ceil((STOP.until-Date.now())/1000));
+    var msg='Fatto ✓ Pausa '+name+'.\nFATTO: '+did+'.\nin pausa: puoi riprendere quando vuoi — lo stato è salvato solo su questo telefono (kfk_paused_v1); quando vuoi tornare in stake tocca «Riprendi» nel riquadro di '+name+'.\nNON FATTO: '+not.join('; ')+'.\nDati locali: non ho cancellato nulla (PIN, conto ricordato e stato di pausa restano). Lo sblocco dello STOP resta attivo ancora '+left+' secondi, poi si richiude da solo.';
+    render();
+    stopSetStatus(msg,'ok');
+  }).catch(function(e){
+    var m=(e&&e.message)||String(e);
+    if(/denied|rejected|cancel|rifiutata|4001/i.test(m))m='Firma annullata in MetaMask. Puoi riprovare quando vuoi.';
+    STOP.busy=false;S.busy=false;render();
+    stopSetStatus('Pausa '+name+' interrotta: '+m+'\nFatto finora: '+(done.length?done.join('; '):'nessuna transazione')+'. Nessun dato locale cancellato e sblocco non richiuso: puoi riprovare con «Pausa».','err');
+  });
+}
+// «Riprendi»: rimette in stake il saldo del wallet (approve + stake, come la card stake) e toglie lo stato di pausa.
+function resumeWallet(a){
+  var name=stopWho(a);
+  if(STOP.busy||S.busy){stopSetStatus('Attendi: una firma è già in corso.','warn');return}
+  var pa=pauseOf(a);
+  if(!pa){stopSetStatus(name+' non è in pausa: non c\'è niente da riprendere.','warn');renderStop();return}
+  if(!isMetaMask()){stopSetStatus('Apri questa pagina dentro il browser di MetaMask per riprendere '+name+'.','warn');return}
+  if(!findInAccounts(a)){stopSetStatus('Per riprendere '+name+' da qui il conto deve essere tra quelli collegati a MetaMask: tocca «Collega i 4 conti» e spuntalo, poi tocca di nuovo «Riprendi».','err');return}
+  if(S.chainId!==CFG.chainHex){stopSetStatus('Sei su un\'altra rete: passa a Base in MetaMask.','warn');return}
+  if(!stopIsUnlocked()){stopSetStatus('Per riprendere serve sbloccare lo STOP al punto 1 (PIN oppure indirizzo di c1): è la stessa protezione del pulsante STOP.','err');renderStop();return}
+  var amt=S.kfk[a]||0n,st=S.staked[a]||0n,allow=S.allow[a]||0n;
+  if(st>0n){pauseClear(a);render();stopSetStatus('Fatto ✓ '+name+' risulta già di nuovo in stake ('+fmtKfk(st)+'): ho tolto lo stato «in pausa».','ok');return}
+  if(amt<=0n){stopSetStatus('Per riprendere '+name+' serve del KFK nel wallet e ora ce n\'è 0: prima c1 deve mandargliene (per esempio il passo 13 «KFK di prova al Quarto wallet» oppure la card «Faucet settimanale»), poi tocca di nuovo «Riprendi».','err');return}
+  var needApprove=allow<amt,eth0=(S.eth[a]||0n)<=0n;
+  var steps=(needApprove?'1) approve(pool v2, '+fmtKfk(amt)+')\n2) ':'1) ')+'stake('+fmtKfk(amt)+')';
+  var text='Stai per riprendere '+name+' ('+a+'): il KFK del wallet torna in stake sul pool v2.\n\n'+steps
+    +'\n\nIn pausa dal '+pauseWhen(pa.ts)+' (stake ritirato: '+fmtKfk(BigInt(pa.staked||0))+'). Con la ripresa riuscita lo stato «in pausa» di '+name+' viene tolto.'
+    +(eth0?'\n\nAttenzione: '+name+' ha 0 ETH per il gas: se MetaMask rifiuta, mandagli prima un po\' di ETH (per il Quarto wallet c\'è il passo 10).':'')
+    +'\n\nOgni transazione chiede conferma in MetaMask.';
+  askConfirm('Riprendi '+name+' — conferma',text,'Conferma ripresa').then(function(ok){
+    if(!ok){stopSetStatus('Ripresa annullata: non ho firmato nulla e lo stato «in pausa» resta.','warn');return}
+    return resumeRun(a,amt,needApprove);
+  });
+}
+function resumeRun(a,amt,needApprove){
+  STOP.busy=true;S.busy=true;S.auto=false;
+  var name=stopWho(a),acc=findInAccounts(a)||a;
+  S.account=acc;S.view=acc;S.viewPinned=false;S.manual=true;render();
+  var done=[];
+  stopSetStatus('Ripresa '+name+': conferma in MetaMask…','warn');
+  var p=Promise.resolve();
+  if(needApprove)p=p.then(function(){
+    stopSetStatus('Ripresa '+name+' (1/2): approve(pool v2, '+fmtKfk(amt)+') — conferma in MetaMask…','warn');
+    return send('approve(pool v2, '+fmtKfk(amt)+') · '+stopBtnName(a),CFG.token,SEL.approve+padAddr(CFG.pool)+padUint(amt),'0x0').then(function(){done.push('approve(pool v2, '+fmtKfk(amt)+')')});
+  });
+  p=p.then(function(){
+    stopSetStatus('Ripresa '+name+' ('+(needApprove?'2/2':'1/1')+'): stake('+fmtKfk(amt)+') — conferma in MetaMask…','warn');
+    return send('stake('+fmtKfk(amt)+') · '+stopBtnName(a),CFG.pool,SEL.stake+padUint(amt),'0x0').then(function(){done.push('stake('+fmtKfk(amt)+')')});
+  });
+  return p.then(function(){return readState()}).then(function(){
+    STOP.busy=false;S.busy=false;
+    pauseClear(a);
+    render();
+    stopSetStatus('Fatto ✓ Ripresa '+name+': '+done.join('; ')+'.\nOra '+name+' è di nuovo in stake ('+fmtKfk(S.staked[a]||0n)+'): lo stato «in pausa» è stato tolto e il wallet torna operativo come prima della pausa.','ok');
+  }).catch(function(e){
+    var m=(e&&e.message)||String(e);
+    if(/denied|rejected|cancel|rifiutata|4001/i.test(m))m='Firma annullata in MetaMask. Puoi riprovare quando vuoi.';
+    STOP.busy=false;S.busy=false;render();
+    stopSetStatus('Ripresa '+name+' interrotta: '+m+'\nFatto finora: '+(done.length?done.join('; '):'nessuna transazione')+'. Lo stato «in pausa» resta: puoi riprovare con «Riprendi».','err');
+  });
+}
 // Card del Quarto wallet: indirizzo completo, stato on-chain, importo del gas (modificabile).
 function renderQuarto(){
   if(!$('quartoCard'))return;
@@ -1568,6 +1740,14 @@ $('btnStopC1').onclick=function(){stopWallet(CFG.c1)};
 $('btnStopNodo').onclick=function(){stopWallet(CFG.nodo)};
 $('btnStopTerzo').onclick=function(){stopWallet(CFG.terzo)};
 $('btnStopQuarto').onclick=function(){stopWallet(CFG.quarto)};
+$('btnPauseC1').onclick=function(){pauseWallet(CFG.c1)};
+$('btnPauseNodo').onclick=function(){pauseWallet(CFG.nodo)};
+$('btnPauseTerzo').onclick=function(){pauseWallet(CFG.terzo)};
+$('btnPauseQuarto').onclick=function(){pauseWallet(CFG.quarto)};
+$('btnResumeC1').onclick=function(){resumeWallet(CFG.c1)};
+$('btnResumeNodo').onclick=function(){resumeWallet(CFG.nodo)};
+$('btnResumeTerzo').onclick=function(){resumeWallet(CFG.terzo)};
+$('btnResumeQuarto').onclick=function(){resumeWallet(CFG.quarto)};
 $('btnFaucet').onclick=function(){faucetRun()};
 if($('gasAmount')){$('gasAmount').oninput=function(){render()};$('gasAmount').onchange=function(){render()}}
 if($('faucetAmount')){$('faucetAmount').oninput=function(){renderFaucet()};$('faucetAmount').onchange=function(){renderFaucet()}}
