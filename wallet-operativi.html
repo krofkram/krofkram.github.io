@@ -68,7 +68,7 @@ a{color:var(--acc)}
 .help ol.helpsteps{margin:4px 0 6px;padding-left:20px;font-size:.85rem;line-height:1.5}
 .help ol.helpsteps li{margin:3px 0}
 .help .need{font-size:.84rem;font-weight:700;color:var(--gold);margin-top:6px;line-height:1.4}
-.accsw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 4px}
+.accsw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 4px}
 .accbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:74px;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-family:inherit;font-size:.9rem;font-weight:800;cursor:pointer}
 .accbtn .an{font-size:.9rem;line-height:1.15;text-align:center}
 .accbtn .aa{font-size:.66rem;font-weight:500;color:var(--mut);word-break:break-all;text-align:center}
@@ -109,6 +109,10 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
 .copyline code{flex:1 1 auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;background:rgba(2,8,23,.55);border:1px solid var(--line);border-radius:10px;padding:10px;color:#fde68a;word-break:break-all;line-height:1.3}
 .copyline .btn{width:auto;flex:0 0 auto;margin-top:0;min-height:44px;padding:8px 12px;font-size:.84rem}
 #stopStatus{margin-top:8px}
+.accsw .accbtn{padding:10px 3px}
+.accsw .accbtn .an{font-size:.84rem}
+.chk.fk input{accent-color:#22c55e}
+#quartoAddr{word-break:break-all;line-height:1.35;font-size:.84rem}
 #provNote{margin-top:6px}
 </style>
 </head>
@@ -117,7 +121,7 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
 <div class="top">
   <div>
     <h1>KROFKRAM · Wallet operativi</h1>
-    <small>Firme guidate su Base Mainnet · pool v2 · <span class="ver" id="ver">v8</span></small>
+    <small>Firme guidate su Base Mainnet · pool v2 · <span class="ver" id="ver">v9</span></small>
   </div>
   <span class="pill" id="netPill">rete…</span>
 </div>
@@ -142,25 +146,26 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
     <button class="accbtn" type="button" id="accBtnC1" data-acc="c1" aria-pressed="false"><span class="an">c1</span><span class="aa mono">0x1030…97c1</span><span class="dot" id="accDotC1">—</span></button>
     <button class="accbtn" type="button" id="accBtnNodo" data-acc="nodo" aria-pressed="false"><span class="an">KFK Nodo</span><span class="aa mono">0x5649…71d6</span><span class="dot" id="accDotNodo">—</span></button>
     <button class="accbtn" type="button" id="accBtnTerzo" data-acc="terzo" aria-pressed="false"><span class="an">Terzo wallet</span><span class="aa mono">0x6c7c…a38b</span><span class="dot" id="accDotTerzo">—</span></button>
+    <button class="accbtn" type="button" id="accBtnQuarto" data-acc="quarto" aria-pressed="false"><span class="an">Quarto wallet</span><span class="aa mono">0xeebd…0691</span><span class="dot" id="accDotQuarto">—</span></button>
   </div>
   <div class="note">Tocca un conto per consultarlo: qui sopra compaiono indirizzo completo, ruolo e stato on-chain, anche se quel conto non è collegato. Se il conto è collegato diventa anche quello attivo per firmare; se non lo è, tocca di nuovo il pulsante per aprirlo in MetaMask e spuntarlo.</div>
   <button class="btn acc" id="btnConnect" type="button">Collega MetaMask</button>
-  <button class="btn" id="btnConnectAll" type="button">Collega i 3 conti</button>
-  <div class="note">Se un conto non è tra quelli collegati, «Collega i 3 conti» apre la finestrella di MetaMask una volta sola: spunta c1, KFK Nodo e Terzo wallet e conferma, così lo switch funziona per tutti e tre.</div>
+  <button class="btn" id="btnConnectAll" type="button">Collega i 4 conti</button>
+  <div class="note">Se un conto non è tra quelli collegati, «Collega i 4 conti» apre la finestrella di MetaMask una volta sola: spunta c1, KFK Nodo, Terzo wallet e Quarto wallet e conferma, così lo switch funziona per tutti e quattro.</div>
 </section>
 
 <section class="card help" id="switchHelp">
   <div class="top"><h2>Se il conto non è quello giusto</h2><span class="pill" id="switchHelpPill">sempre valido</span></div>
-  <p style="font-size:.86rem;margin:2px 0 4px">Prima prova i <strong>3 pulsanti</strong> qui sopra (c1 · KFK Nodo · Terzo wallet): scelgono il conto della firma senza uscire dalla pagina. Se il conto che ti serve non compare o MetaMask non lo accetta, allora:</p>
+  <p style="font-size:.86rem;margin:2px 0 4px">Prima prova i <strong>4 pulsanti</strong> qui sopra (c1 · KFK Nodo · Terzo wallet · Quarto wallet): scelgono il conto della firma senza uscire dalla pagina. Se il conto che ti serve non compare o MetaMask non lo accetta, allora:</p>
   <ol class="helpsteps">
     <li>Esci dal browser e torna alla schermata principale di MetaMask.</li>
-    <li>Tocca in alto il nome o l'icona dell'account e scegli <strong>KFK Nodo (Account 2)</strong> per il passo 4, oppure il <strong>terzo wallet (Account 3)</strong> per il passo 5.</li>
+    <li>Tocca in alto il nome o l'icona dell'account e scegli <strong>KFK Nodo (Account 2)</strong> per il passo 4, oppure il <strong>terzo wallet (Account 3)</strong> per il passo 5, oppure il <strong>Quarto wallet (Account 4)</strong> per i passi 12-14.</li>
     <li>Riapri il browser (Esplora) e la scheda wallet-operativi.html.</li>
     <li>La pagina legge il nuovo conto e riparte.</li>
   </ol>
   <button class="btn acc" id="btnReload" type="button">Ho cambiato conto: rileggi</button>
   <div class="need" id="helpNeed"></div>
-  <div class="note">Nel browser interno di MetaMask Android il nome dell'account non si può toccare: se i 3 pulsanti non bastano (per esempio MetaMask rifiuta la firma perché nel wallet è attivo un altro conto), si esce dal browser e si cambia conto dalla schermata principale di MetaMask, come ai punti 1-4.</div>
+  <div class="note">Nel browser interno di MetaMask Android il nome dell'account non si può toccare: se i 4 pulsanti non bastano (per esempio MetaMask rifiuta la firma perché nel wallet è attivo un altro conto), si esce dal browser e si cambia conto dalla schermata principale di MetaMask, come ai punti 1-4.</div>
   <div class="note">Da v7 la pagina non blocca più la firma con l'avviso «in MetaMask è attivo un altro conto»: se MetaMask firma da un conto diverso da quello scelto, la transazione viene fermata subito dopo (controllo sulla ricevuta) e non si prosegue.</div>
 </section>
 
@@ -176,7 +181,7 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
 <div class="status" id="status"></div>
 
 <section class="card">
-  <div class="top"><h2>Stato on-chain</h2><span class="pill" id="progPill">0/5</span></div>
+  <div class="top"><h2>Stato on-chain</h2><span class="pill" id="progPill">0/8</span></div>
   <div class="prog"><i id="progBar"></i></div>
   <div class="wrow" id="rowC1">
     <span class="wname">c1 · fondatore <span class="mono" id="c1Short"></span></span>
@@ -190,14 +195,31 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
     <span class="wname">Terzo wallet <span class="mono" id="terzoShort"></span></span>
     <span class="wmeta" id="terzoMeta">lettura…</span>
   </div>
+  <div class="wrow" id="rowQuarto">
+    <span class="wname">Quarto wallet <span class="mono" id="quartoShort"></span></span>
+    <span class="wmeta" id="quartoMeta">lettura…</span>
+  </div>
   <button class="btn" id="btnRefresh" type="button">Aggiorna stato on-chain</button>
+</section>
+
+<section class="card" id="quartoCard">
+  <div class="top"><h2>Quarto wallet (Account 4)</h2><span class="pill" id="quartoPill">lettura…</span></div>
+  <p style="font-size:.86rem;margin:2px 0 6px">Il quarto wallet è la <strong>prima linea di c1</strong> come il KFK Nodo: <strong>gestito da c1</strong> (ogni uscita arriva a c1), iscritto con <strong>c1 come referente</strong>, in stake con restake continuo, e in caso di STOP tutto verso c1. I suoi passi sono i <strong>10-12</strong> (gas, gestito da c1, registrazione) e i <strong>13-14</strong> nella card dello stake.</p>
+  <span class="lbl">Indirizzo completo del Quarto wallet</span>
+  <span class="val mono" id="quartoAddr" style="display:block;margin:2px 0 4px">0xeebd227720a868a7675fbda36b5c24e917560691</span>
+  <button class="btn mini" id="btnCopyQuarto" type="button">Copia indirizzo del Quarto wallet</button>
+  <span class="lbl" style="display:block;margin-top:6px">Stato on-chain</span>
+  <div class="note" id="quartoState">—</div>
+  <label class="lbl" for="gasAmount" style="display:block;margin-top:6px">Gas per il Quarto wallet (ETH) — stesso importo del passo 1</label>
+  <input class="num" id="gasAmount" type="number" inputmode="decimal" min="0.00001" step="0.00001" value="0.0001" autocomplete="off">
+  <div class="note" id="gasAmountNote">—</div>
 </section>
 
 <section id="steps"></section>
 
 <section class="card" id="stakeCard">
-  <div class="top"><h2>Stake di prova e restake</h2><span class="pill" id="stakePill">0/4 fatti</span></div>
-  <p style="font-size:.86rem;margin:2px 0 6px">Dopo i 5 passi: <strong>c1 manda i KFK di prova</strong> ai due wallet, poi ognuno fa <strong>approve</strong> + <strong>stake</strong> sul pool v2 (entra in stake tutto il saldo del wallet). Valgono gli stessi <strong>3 pulsanti</strong> qui sopra e lo stesso pulsante <strong>«Esegui tutto in sequenza»</strong>.</p>
+  <div class="top"><h2>Stake di prova e restake</h2><span class="pill" id="stakePill">0/6 fatti</span></div>
+  <p style="font-size:.86rem;margin:2px 0 6px">Dopo i passi di attivazione: <strong>c1 manda i KFK di prova</strong> ai wallet (KFK Nodo, Terzo wallet e Quarto wallet), poi ognuno fa <strong>approve</strong> + <strong>stake</strong> sul pool v2 (entra in stake tutto il saldo del wallet). Valgono gli stessi <strong>4 pulsanti</strong> qui sopra e lo stesso pulsante <strong>«Esegui tutto in sequenza»</strong>.</p>
   <label class="lbl" for="stakeAmount">Importo di prova per ogni wallet (KFK)</label>
   <input class="num" id="stakeAmount" type="number" inputmode="decimal" min="1" step="1" value="100" autocomplete="off">
   <div class="note" id="stakeAmountNote">—</div>
@@ -228,12 +250,35 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
     <button class="btn ok" id="btnRestakeTerzo" type="button" disabled>Claim e rimetti in stake</button>
     <div class="note" id="terzoRestakeNote">—</div>
   </div>
+  <div class="wbox" id="boxQuarto">
+    <div class="wbox-head"><span class="wname">Quarto wallet (Account 4) <span class="mono">0xeebd…0691</span></span><span class="pill" id="quartoRestakePill">lettura…</span></div>
+    <div class="wgrid">
+      <div class="wk"><span class="lbl">KFK nel wallet</span><span class="val" id="quartoKfk">—</span></div>
+      <div class="wk"><span class="lbl">In stake</span><span class="val" id="quartoStaked">—</span></div>
+      <div class="wk"><span class="lbl">Premi maturati</span><span class="val" id="quartoEarned">—</span></div>
+    </div>
+    <button class="btn ok" id="btnRestakeQuarto" type="button" disabled>Claim e rimetti in stake</button>
+    <div class="note" id="quartoRestakeNote">—</div>
+  </div>
   <div class="note">I premi si accumulano ogni secondo finché c'è stake e il pool ha premi. Il restake si fa con un tocco quando vuoi: il pulsante si attiva da solo appena c'è qualcosa da incassare.</div>
+</section>
+
+<section class="card" id="faucetCard">
+  <div class="top"><h2>Faucet settimanale</h2><span class="pill" id="faucetPill">lettura…</span></div>
+  <p style="font-size:.86rem;margin:2px 0 6px">Una <strong>goccia di KFK</strong> ai wallet della rete (KFK Nodo, Terzo wallet, Quarto wallet), per tenere in movimento la rete: le gocce si <strong>sommano</strong> a quello che c'è già e vanno <strong>in stake</strong>. Nessun claim giornaliero, settimanale o mensile obbligatorio: la pagina ricorda solo la data dell'ultimo invio e mostra quando sarebbe la prossima goccia (ogni 7 giorni), <strong>senza bloccare</strong> se vuoi mandarla prima.</p>
+  <label class="lbl" for="faucetAmount">Importo della goccia per ogni wallet (KFK)</label>
+  <input class="num" id="faucetAmount" type="number" inputmode="decimal" min="0.01" step="0.01" value="0.5" autocomplete="off">
+  <div class="note" id="faucetAmountNote">—</div>
+  <label class="chk fk"><input type="checkbox" id="faucetStakeOpt" checked><span>e mettili in stake subito: dopo i transfer, per ogni wallet collegato a MetaMask fa approve + stake del suo saldo (stessa firma nella finestrella di MetaMask). Se un wallet non è collegato, la sua goccia resta nel wallet.</span></label>
+  <button class="btn ok" id="btnFaucet" type="button" disabled>Manda la goccia di questa settimana</button>
+  <div class="note" id="faucetNote">—</div>
+  <div class="status" id="faucetStatus"></div>
 </section>
 
 <section class="card">
   <h2>Cosa succede dopo</h2>
   <p class="small">Con questi cinque passi: il KFK Nodo è il referral diretto di c1 (prima linea) ed è "gestito da c1" nel pool v2; il terzo wallet è referral del KFK Nodo (seconda linea) ed è anch'esso "gestito da c1". Così tutti e due possono fare stake ma ogni uscita arriva a c1. Dopo si passa allo stake di prova con i KFK inviati da c1.</p>
+  <p class="small">Da v9 c'è anche il <strong>Quarto wallet (Account 4)</strong>: passi 10-12 (gas da c1, «gestito da c1», registrazione con c1 come referente) e passi 13-14 (KFK di prova e stake). È la prima linea di c1 come il KFK Nodo, con restake continuo e, in caso di STOP, tutto verso c1. Nella card «Faucet settimanale» si manda una piccola goccia di KFK ai tre wallet, con l'opzione di rimetterla subito in stake.</p>
   <p class="small">Nella card «Stake di prova e restake»: c1 manda i KFK di prova, poi ogni wallet fa approve + stake sul pool v2. Quando ci sono premi, «Claim e rimetti in stake» fa claim dal wallet, c1 rimanda il netto al wallet e il wallet lo rimette in stake.</p>
   <details>
     <summary>Dettagli tecnici (per verifica su Basescan)</summary>
@@ -243,7 +288,8 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
       KFKPoolRewards v2: 0xb0f656902a5bc0391e2478be060acbb2f1c39b03<br>
       c1: 0x1030A11B28Ecf556E80D6A9426B75AF7348297c1<br>
       KFK Nodo: 0x56497a3377c237e242a66df185be7c7cfa1471d6<br>
-      Terzo wallet: 0x6c7c6bf1ccf37679f8bdc2b0db2d38b93e96a38b
+      Terzo wallet: 0x6c7c6bf1ccf37679f8bdc2b0db2d38b93e96a38b<br>
+      Quarto wallet: 0xeebd227720a868a7675fbda36b5c24e917560691
     </p>
   </details>
 </section>
@@ -319,8 +365,20 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
       <div class="note" id="stopPlanTerzo">—</div>
       <button class="btn err big" id="btnStopTerzo" type="button" disabled>STOP · bloccato</button>
     </div>
+    <div class="stop-wbox" id="stopBoxQuarto">
+      <div class="wbox-head"><span class="wname">Quarto wallet (Account 4) <span class="mono">0xeebd…0691</span></span><span class="pill" id="stopPillQuarto">lettura…</span></div>
+      <div class="wgrid">
+        <div class="wk"><span class="lbl">In stake</span><span class="val" id="stopStakedQuarto">—</span></div>
+        <div class="wk"><span class="lbl">KFK nel wallet</span><span class="val" id="stopKfkQuarto">—</span></div>
+        <div class="wk"><span class="lbl">Premi</span><span class="val" id="stopEarnedQuarto">—</span></div>
+        <div class="wk"><span class="lbl">Approvazione</span><span class="val" id="stopAllowQuarto">—</span></div>
+        <div class="wk"><span class="lbl">Incasso</span><span class="val" id="stopPayoutQuarto">—</span></div>
+      </div>
+      <div class="note" id="stopPlanQuarto">—</div>
+      <button class="btn err big" id="btnStopQuarto" type="button" disabled>STOP · bloccato</button>
+    </div>
     <div id="stopExtras"></div>
-    <label class="lbl" for="stopOtherAddr">Altro wallet (per esempio un quarto wallet collegato in futuro)</label>
+    <label class="lbl" for="stopOtherAddr">Altro wallet (per esempio un quinto wallet collegato in futuro)</label>
     <input class="num mono" id="stopOtherAddr" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0x…" style="font-size:.8rem;font-weight:600">
     <button class="btn" id="btnStopReadOther" type="button">Leggi lo stato di questo wallet</button>
     <div class="note" id="stopOtherNote">Se un altro conto è già collegato a MetaMask compare qui da solo. Lo STOP fa la stessa cosa: withdraw di tutto lo stake, approve(pool v2, 0), poi il KFK va a c1 (principale wallet) — se il wallet è gestito da c1 ci va già col withdraw.</div>
@@ -335,7 +393,7 @@ input.num.pin{letter-spacing:.3em;text-align:center;font-size:1.2rem}
 
   <div class="stopbox" id="stopLocalBox">
     <div class="top"><h3>5. Dati locali di questa pagina</h3><span class="pill" id="stopLocalPill">—</span></div>
-    <p class="stopnote">Alla fine di ogni STOP la pagina cancella da sola i dati locali: il conto ricordato (<span class="mono">kfk_wo_acct_v1</span> e <span class="mono">kfk_active_account_v1</span>, condivisa con l'app) e le altre chiavi <span class="mono">kfk_wo_…</span> / <span class="mono">kfk_active_…</span>. Il PIN resta salvato solo su questo telefono.</p>
+    <p class="stopnote">Alla fine di ogni STOP la pagina cancella da sola i dati locali: il conto ricordato (<span class="mono">kfk_wo_acct_v1</span> e <span class="mono">kfk_active_account_v1</span>, condivisa con l'app) e le altre chiavi <span class="mono">kfk_wo_…</span> / <span class="mono">kfk_active_…</span> / <span class="mono">kfk_faucet_…</span>. Il PIN resta salvato solo su questo telefono.</p>
     <button class="btn mini" id="btnStopWipe" type="button">Pulisci ora i dati locali</button>
     <div class="note" id="stopWipeNote">—</div>
   </div>
@@ -361,6 +419,7 @@ var CFG={
   c1:'0x1030A11B28Ecf556E80D6A9426B75AF7348297c1',
   nodo:'0x56497a3377c237e242a66df185be7c7cfa1471d6',
   terzo:'0x6c7c6bf1ccf37679f8bdc2b0db2d38b93e96a38b',
+  quarto:'0xeebd227720a868a7675fbda36b5c24e917560691',
   token:'0x340220f219ae1a4edbc25e4eee2abfbf65b0e625',
   registry:'0x44b5da4ee7a497a25682fe6991b4b6af96785ca6',
   pool:'0xb0f656902a5bc0391e2478be060acbb2f1c39b03',
@@ -383,6 +442,8 @@ var ACCT_SHARED_KEY='kfk_active_account_v1'; // chiave condivisa con l'app (inde
 
 function $(id){return document.getElementById(id)}
 function low(a){return String(a||'').toLowerCase()}
+// saldo ETH del conto, senza badare a maiuscole/minuscole dell'indirizzo
+function ethBalOf(a){var k=low(a);if(S.eth[k]!==undefined)return S.eth[k];for(var x in S.eth){if(low(x)===k)return S.eth[x]}return 0n}
 function same(a,b){return low(a)===low(b)}
 function short(a){a=String(a||'');return a.length>12?a.slice(0,6)+'…'+a.slice(-4):a}
 function padAddr(a){return low(a).replace(/^0x/,'').padStart(64,'0')}
@@ -414,8 +475,8 @@ function inList(list,a){for(var i=0;i<list.length;i++){if(same(list[i],a))return
 function findInAccounts(a){return inList(validAccounts(S.accounts),a)}
 function savedAccount(){try{var s=low(localStorage.getItem(ACCT_SHARED_KEY)||'')||low(localStorage.getItem(ACCT_KEY)||'');return /^0x[a-f0-9]{40}$/.test(s)?s:''}catch(e){return ''}}
 function saveAccount(a){try{if(a){localStorage.setItem(ACCT_KEY,low(a));localStorage.setItem(ACCT_SHARED_KEY,low(a));}}catch(e){}}
-function accountForRole(r){return r==='c1'?CFG.c1:(r==='nodo'?CFG.nodo:(r==='terzo'?CFG.terzo:''))}
-function btnName(r){return r==='c1'?'c1':(r==='nodo'?'KFK Nodo':(r==='terzo'?'Terzo wallet':''))}
+function accountForRole(r){return r==='c1'?CFG.c1:(r==='nodo'?CFG.nodo:(r==='terzo'?CFG.terzo:(r==='quarto'?CFG.quarto:'')))}
+function btnName(r){return r==='c1'?'c1':(r==='nodo'?'KFK Nodo':(r==='terzo'?'Terzo wallet':(r==='quarto'?'Quarto wallet':'')))}
 // Ordine di scelta: conto del passo in sospeso (se collegato) → ultimo scelto salvato (se ancora collegato) → accounts[0].
 // keepManual=true: se l'utente ha appena toccato un pulsante, quel conto resta (finché è collegato).
 function pickAccount(accs,keepManual){
@@ -439,7 +500,7 @@ function refreshAccount(){
 }
 
 function readState(){
-  var addrs=[CFG.c1,CFG.nodo,CFG.terzo];
+  var addrs=[CFG.c1,CFG.nodo,CFG.terzo,CFG.quarto];
   var jobs=[];
   addrs.forEach(function(a){
     jobs.push(rpc('eth_getBalance',[a,'latest']).then(function(v){S.eth[a]=hexToBig(v)}).catch(function(){if(S.eth[a]===undefined)S.eth[a]=0n}));
@@ -466,12 +527,14 @@ function roleOf(a){
   if(same(a,CFG.c1))return 'c1';
   if(same(a,CFG.nodo))return 'nodo';
   if(same(a,CFG.terzo))return 'terzo';
+  if(same(a,CFG.quarto))return 'quarto';
   return 'altro';
 }
 function roleLabel(r){
   if(r==='c1')return 'c1 · fondatore (Imported Account 1)';
   if(r==='nodo')return 'KFK Nodo (Account 2)';
   if(r==='terzo')return 'Terzo wallet (Account 3)';
+  if(r==='quarto')return 'Quarto wallet (Account 4)';
   if(r==='altro')return 'Conto non previsto';
   return '—';
 }
@@ -479,6 +542,7 @@ function whoShort(r){
   if(r==='c1')return 'c1 (Imported Account 1)';
   if(r==='nodo')return 'KFK Nodo (Account 2)';
   if(r==='terzo')return 'Terzo wallet (Account 3)';
+  if(r==='quarto')return 'Quarto wallet (Account 4)';
   return '—';
 }
 
@@ -491,6 +555,10 @@ function steps(){
   var regTerzo=S.member[t]>0 && addrEq(S.ref[t],n);
   var regTerzoAny=S.member[t]>0;
   var managedTerzo=S.managed[t]===true && addrEq(S.payout[t],c);
+  var qa=CFG.quarto;
+  var regQuarto=S.member[qa]>0 && addrEq(S.ref[qa],c);
+  var regQuartoAny=S.member[qa]>0;
+  var managedQuarto=S.managed[qa]===true && addrEq(S.payout[qa],c);
   return [
     {id:'gas',n:1,title:'Manda il gas dal c1 ai due wallet nuovi',who:'c1',short:'Gas dal c1',
      desc:'Un tocco: c1 invia 0,0001 ETH al KFK Nodo e 0,0001 ETH al terzo wallet. Bastano per tutte le firme di questa pagina.',
@@ -508,7 +576,17 @@ function steps(){
     {id:'regTerzo',n:5,title:'Registra il terzo wallet come referral del KFK Nodo',who:'terzo',short:'Registra il terzo sotto il nodo',
      desc:'Dal terzo wallet: register(nodo) sul registro referral. Diventa membro #3, seconda linea (referral del nodo). Va fatto dopo la registrazione del nodo.',
      done:regTerzo, blocked:regTerzoAny&&!regTerzo,
-     run:function(){return send('register(nodo)',CFG.registry,SEL.register+padAddr(n),'0x0')}}
+     run:function(){return send('register(nodo)',CFG.registry,SEL.register+padAddr(n),'0x0')}},
+    {id:'gasQuarto',n:10,title:'Manda il gas dal c1 al Quarto wallet',who:'c1',short:'Gas al Quarto wallet',
+     desc:'Un tocco: c1 invia '+fmtEth(gasAmtWei())+' al Quarto wallet ('+short(qa)+'), lo stesso importo del passo 1 (modificabile nel campo «Gas per il Quarto wallet» della card qui sopra). Serve per le firme del quarto in questa pagina.',
+     done:gasQuartoDone(), run:runGasQuarto},
+    {id:'managedQuarto',n:11,title:'Dichiara il Quarto wallet "gestito da c1"',who:'c1',short:'Quarto gestito da c1',
+     desc:'setManagedWallet(quarto, true) sul pool v2: il quarto può fare stake, ma ogni sua uscita (premi, capitale, quota referral) arriva solo a c1 e nessuno con la sua chiave può cambiare l\'incasso.',
+     done:managedQuarto, run:function(){return send('setManagedWallet(quarto, true)',CFG.pool,SEL.setManagedWallet+padAddr(qa)+padUint(1),'0x0')}},
+    {id:'regQuarto',n:12,title:'Registra il Quarto wallet come referral di c1',who:'quarto',short:'Registra il quarto sotto c1',
+     desc:'Dal Quarto wallet: register(c1) sul registro referral. Diventa membro #4, prima linea di c1 (come il KFK Nodo). Va fatto dopo il gas e dopo «gestito da c1».',
+     done:regQuarto, blocked:regQuartoAny&&!regQuarto,
+     run:function(){return send('register(c1)',CFG.registry,SEL.register+padAddr(c),'0x0')}}
   ];
 }
 // ---------------- Stake di prova (passi 6-9) e restake dei premi ----------------
@@ -519,6 +597,20 @@ function stakeAmtWei(){
   if(!isFinite(n)||n<=0)return 0n;
   return BigInt(Math.round(n*1000000))*1000000000000n; // 6 decimali, niente errori di virgola mobile sui wei
 }
+// Gas del Quarto wallet: stesso ruolo del passo 1, con importo modificabile (default 0.0001 ETH).
+function gasAmtWei(){
+  var el=$('gasAmount'),raw=el?String(el.value||'').trim():'0.0001';
+  raw=raw.replace(/\s+/g,'').replace(',','.');
+  var n=parseFloat(raw);
+  if(!isFinite(n)||n<=0)return 0n;
+  return BigInt(Math.round(n*1000000000))*1000000000n; // 9 decimali (gwei), niente errori di virgola mobile
+}
+function gasQuartoDone(){
+  var amt=gasAmtWei();
+  if(amt<=0n)return false;
+  var th=amt/2n;if(th>BigInt(CFG.gasDoneWei))th=BigInt(CFG.gasDoneWei);
+  return (S.eth[CFG.quarto]||0n)>=th;
+}
 function runStake(who){
   var w=accountForRole(who),amount=S.kfk[w]||0n;
   if(amount<=0n)return Promise.reject(new Error('Nel wallet '+whoShort(who)+' non ci sono KFK da mettere in stake: prima c1 deve inviarglieli.'));
@@ -528,11 +620,12 @@ function runStake(who){
   return p.then(function(){return send('stake('+fmtKfk(amount)+') · '+btnName(who),CFG.pool,SEL.stake+padUint(amount),'0x0')});
 }
 function stakeSteps(){
-  var amt=stakeAmtWei(),n=CFG.nodo,t=CFG.terzo,c=CFG.c1;
+  var amt=stakeAmtWei(),n=CFG.nodo,t=CFG.terzo,c=CFG.c1,qa=CFG.quarto;
   var valid=amt>0n,q=fmtKfk(amt);
   var fundNodo=valid&&((S.kfk[n]||0n)+(S.staked[n]||0n))>=amt;
   var fundTerzo=valid&&((S.kfk[t]||0n)+(S.staked[t]||0n))>=amt;
-  var stNodo=(S.staked[n]||0n)>0n,stTerzo=(S.staked[t]||0n)>0n;
+  var fundQuarto=valid&&((S.kfk[qa]||0n)+(S.staked[qa]||0n))>=amt;
+  var stNodo=(S.staked[n]||0n)>0n,stTerzo=(S.staked[t]||0n)>0n,stQuarto=(S.staked[qa]||0n)>0n;
   function preFund(){
     if(!valid)return 'Importo non valido: scrivi un numero di KFK maggiore di zero nel campo «Importo di prova».';
     if((S.kfk[c]||0n)<amt)return 'Il c1 ha '+fmtKfk(S.kfk[c]||0n)+', non basta per '+q+': abbassa l\'importo.';
@@ -556,7 +649,16 @@ function stakeSteps(){
      desc:'Dal Terzo wallet: approve(pool v2, saldo) e poi stake(saldo): entra in stake tutto il KFK del wallet ('+fmtKfk(S.kfk[t]||0n)+' oggi). Fatto quando il terzo ha una posizione in stake.',
      done:stTerzo,
      precheck:function(){if(!((S.kfk[t]||0n)>0n))return 'Il Terzo wallet non ha KFK nel wallet: serve prima il passo 7 (invio di prova da c1).';return ''},
-     run:function(){return runStake('terzo')}}
+     run:function(){return runStake('terzo')}},
+    {id:'fundQuarto',n:13,title:'Manda i KFK di prova al Quarto wallet',who:'c1',short:'KFK di prova al quarto',
+     desc:'Dal c1: transfer di '+q+' al Quarto wallet. Se il quarto ha già KFK sufficienti (o li ha già in stake) il passo risulta fatto. Oggi il quarto ha '+fmtKfk(S.kfk[qa]||0n)+' nel wallet'+(stQuarto?' e '+fmtKfk(S.staked[qa]||0n)+' in stake':'')+'.',
+     done:fundQuarto,precheck:preFund,
+     run:function(){return send('transfer(Quarto wallet, '+q+') · c1',CFG.token,SEL.transfer+padAddr(qa)+padUint(amt),'0x0')}},
+    {id:'stakeQuarto',n:14,title:'Quarto wallet: approve e stake sul pool v2',who:'quarto',short:'Stake del Quarto wallet',
+     desc:'Dal Quarto wallet: approve(pool v2, saldo) e poi stake(saldo): entra in stake tutto il KFK del wallet ('+fmtKfk(S.kfk[qa]||0n)+' oggi). Fatto quando il quarto ha una posizione in stake.',
+     done:stQuarto,
+     precheck:function(){if(!((S.kfk[qa]||0n)>0n))return 'Il Quarto wallet non ha KFK nel wallet: serve prima il passo 13 (invio di prova da c1).';return ''},
+     run:function(){return runStake('quarto')}}
   ];
 }
 function allSteps(){return steps().concat(stakeSteps())}
@@ -583,7 +685,7 @@ function drawSteps(host,list,nx){
 
 // Riquadri premi: KFK nel wallet, in stake, premi maturati e pulsante "Claim e rimetti in stake".
 function renderRestake(){
-  [['nodo',CFG.nodo],['terzo',CFG.terzo]].forEach(function(pair){
+  [['nodo',CFG.nodo],['terzo',CFG.terzo],['quarto',CFG.quarto]].forEach(function(pair){
     var who=pair[0],w=pair[1];
     var st=S.staked[w]||0n,ea=S.earned[w]||0n,kf=S.kfk[w]||0n;
     function set(id,v){var e=$(id);if(e)e.textContent=v}
@@ -592,7 +694,7 @@ function renderRestake(){
     set(who+'Earned',S.loaded?fmtKfk(ea):'—');
     var pill=$(who+'RestakePill');
     if(pill){pill.textContent=!S.loaded?'lettura…':(ea>0n?'premi pronti':(st>0n?'in stake ✓':'nessuno stake'));pill.className='pill '+(ea>0n?'ok':(st>0n?'acc':''))}
-    var b=$(who==='nodo'?'btnRestakeNodo':'btnRestakeTerzo'),note=$(who+'RestakeNote');
+    var b=$(who==='nodo'?'btnRestakeNodo':(who==='terzo'?'btnRestakeTerzo':'btnRestakeQuarto')),note=$(who+'RestakeNote');
     var ready=Boolean(S.loaded&&isMetaMask()&&!S.busy&&S.chainId===CFG.chainHex&&ea>0n);
     if(b)b.disabled=!ready;
     if(note){
@@ -608,7 +710,7 @@ function renderRestake(){
   });
   var rp=$('restakePill');
   if(rp){
-    var tot=(S.earned[CFG.nodo]||0n)+(S.earned[CFG.terzo]||0n);
+    var tot=(S.earned[CFG.nodo]||0n)+(S.earned[CFG.terzo]||0n)+(S.earned[CFG.quarto]||0n);
     rp.textContent=S.loaded?(tot>0n?'premi da incassare: '+fmtKfk(tot):'nessun premio maturato'):'lettura…';
     rp.className='pill'+(S.loaded&&tot>0n?' ok':'');
   }
@@ -620,7 +722,7 @@ function restakeWallet(who){
   if(!isMetaMask()){status('Apri questa pagina dentro il browser di MetaMask.','warn');return Promise.resolve()}
   if(S.chainId!==CFG.chainHex){status('Sei su un\'altra rete: passa a Base in MetaMask.','warn');return Promise.resolve()}
   var w=accountForRole(who),c=CFG.c1;
-  if(!findInAccounts(w)||!findInAccounts(c)){status('Per il claim e il restake servono collegati '+whoShort(who)+' e c1: tocca «Collega i 3 conti» e spunta tutti e tre.','err');return Promise.resolve()}
+  if(!findInAccounts(w)||!findInAccounts(c)){status('Per il claim e il restake servono collegati '+whoShort(who)+' e c1: tocca «Collega i 4 conti» e spunta tutti e quattro.','err');return Promise.resolve()}
   if(!((S.earned[w]||0n)>0n)){status('Nessun premio maturato per '+whoShort(who)+' al momento: il pulsante si attiva appena il pool accredita i premi.','warn');return Promise.resolve()}
   S.busy=true;S.auto=false;S.restake=who;S.manual=true;
   var beforeC1=S.kfk[c]||0n,gross=0n,net=0n,fee=0n;
@@ -689,12 +791,12 @@ function stopPinClear(){try{localStorage.removeItem(STOP_PIN_KEY)}catch(e){}}
 function stopPinCheck(pin){var o=stopPinGet();if(!o)return Promise.resolve(false);return stopPinHash(pin,o.salt).then(function(h){return h===o.hash})}
 function stopUnlockReset(){STOP.unlocked=false;STOP.until=0}
 function stopIsUnlocked(){if(!STOP.unlocked)return false;if(Date.now()>STOP.until){stopUnlockReset();return false}return true}
-function stopLocalKeys(){var out=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&(/^kfk_wo_/.test(k)||/^kfk_active_/.test(k)))out.push(k)}}catch(e){}return out}
+function stopLocalKeys(){var out=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&(/^kfk_wo_/.test(k)||/^kfk_active_/.test(k)||/^kfk_faucet_/.test(k)))out.push(k)}}catch(e){}return out}
 function stopWipeLocal(){var removed=[];stopLocalKeys().forEach(function(k){try{localStorage.removeItem(k);removed.push(k)}catch(e){}});S.manual=false;return removed}
 function stopOptClaim(){var e=$('stopOptClaim');return !!(e&&e.checked)}
 function stopOptSweep(){var e=$('stopOptSweep');return !!(e&&e.checked)}
 function stopSetStatus(msg,cls){var el=$('stopStatus');if(!el)return;if(!msg){el.className='status';el.textContent='';return}el.className='status show '+(cls||'');el.textContent=msg}
-function stopBtnName(a){var r=roleOf(a);return r==='c1'?'c1':(r==='nodo'?'KFK Nodo':(r==='terzo'?'Terzo wallet':short(a)))}
+function stopBtnName(a){var r=roleOf(a);return r==='c1'?'c1':(r==='nodo'?'KFK Nodo':(r==='terzo'?'Terzo wallet':(r==='quarto'?'Quarto wallet':short(a))))}
 function stopWho(a){var r=roleOf(a);return r==='altro'?('conto '+short(a)):whoShort(r)}
 function stopData(a){
   if(roleOf(a)!=='altro')return {kfk:S.kfk[a]||0n,staked:S.staked[a]||0n,earned:S.earned[a]||0n,allow:S.allow[a]||0n,payout:S.payout[a]||'',managed:S.managed[a],eth:S.eth[a]||0n};
@@ -784,7 +886,7 @@ function renderStop(){
   if(ps)ps.textContent=pin?'PIN di sicurezza: impostato su questo telefono (salvato solo come impronta, non in chiaro). Per sbloccare scrivi il PIN oppure incolla l\'indirizzo di c1.':'PIN di sicurezza: non impostato. Per sbloccare incolla l\'indirizzo di c1, oppure imposta ora un PIN qui sotto (consigliato).';
   var pb=$('stopPinBox');if(pb&&STOP.pinSeen!==!!pin){STOP.pinSeen=!!pin;pb.open=!pin}
   var ap=$('stopArmedPill');if(ap){ap.textContent=unl?'armato: scegli il wallet':'non sbloccato';ap.className='pill '+(unl?'err':'')}
-  var rows=[['C1',CFG.c1],['Nodo',CFG.nodo],['Terzo',CFG.terzo]],totStake=0n;
+  var rows=[['C1',CFG.c1],['Nodo',CFG.nodo],['Terzo',CFG.terzo],['Quarto',CFG.quarto]],totStake=0n;
   rows.forEach(function(pair){
     var cap=pair[0],a=pair[1],d=stopData(a),plan=stopPlanFor(a),linked=Boolean(findInAccounts(a));
     function set(id,v){var e=$(id);if(e)e.textContent=v}
@@ -822,14 +924,14 @@ function renderStop(){
         if(toC1){arr+=d.staked;if(stopOptClaim()&&d.earned>0n)arr+=d.earned-d.earned*fee/10000n;if(stopOptSweep()&&!same(a,CFG.c1))arr+=d.kfk;tot+=arr}
         lines.push(pair[0]+': '+bits.join(', ')+' → incasso '+stopToLabel(a)+(arr>0n?' (a c1 arrivano circa '+fmtKfk(arr)+')':' (niente in arrivo)'));
       });
-      sm.textContent=lines.join('\n')+'\n\nCon lo STOP di tutti e tre, a c1 arrivano in tutto circa '+fmtKfk(tot)+' (premi al netto della fee dello 0,5%). Lo STOP non ferma il bot in standby: per quello serve il secret al punto 4.';
+      sm.textContent=lines.join('\n')+'\n\nCon lo STOP di tutti e quattro, a c1 arrivano in tutto circa '+fmtKfk(tot)+' (premi al netto della fee dello 0,5%). Lo STOP non ferma il bot in standby: per quello serve il secret al punto 4.';
     }
   }
   var sumP=$('stopSumPill');if(sumP){sumP.textContent=S.loaded?('in stake ora: '+fmtKfk(totStake)):'—';sumP.className='pill'+(S.loaded&&totStake>0n?' warn':'')}
   var host=$('stopExtras');
   if(host){
     host.innerHTML='';
-    var known=[CFG.c1,CFG.nodo,CFG.terzo];
+    var known=[CFG.c1,CFG.nodo,CFG.terzo,CFG.quarto];
     if(S.loaded)S.accounts.forEach(function(a){if(!known.some(function(k){return same(k,a)})&&!S.xList.some(function(k){return same(k,a)})){S.xList.push(low(a));readStopAddr(a).catch(function(){})}});
     S.xList.forEach(function(a){host.appendChild(stopExtraBox(a))});
   }
@@ -907,7 +1009,7 @@ function stopWallet(a){
   if(!isMetaMask()){stopSetStatus('Apri questa pagina dentro il browser di MetaMask.','warn');return}
   if(!stopIsUnlocked()){stopSetStatus('STOP bloccato: prima sbloccalo al punto 1 con il PIN oppure con l\'indirizzo di c1.','err');renderStop();return}
   if(S.chainId!==CFG.chainHex){stopSetStatus('Sei su un\'altra rete: passa a Base in MetaMask.','warn');return}
-  if(!findInAccounts(a)){stopSetStatus('Per fermare '+name+' da qui il conto deve essere tra quelli collegati a MetaMask: tocca «Collega i 3 conti» e spuntalo, poi riprova.','err');return}
+  if(!findInAccounts(a)){stopSetStatus('Per fermare '+name+' da qui il conto deve essere tra quelli collegati a MetaMask: tocca «Collega i 4 conti» e spuntalo, poi riprova.','err');return}
   var plan=stopPlanFor(a);
   if(!plan.known){stopSetStatus('Stato di '+name+' non ancora letto: attendi un attimo e riprova.','warn');return}
   if(!plan.txs.length){stopSetStatus('Niente da fermare per '+name+': stake 0, approvazione 0'+(stopData(a).earned>0n?', premi non incassati (se vuoi incassarli usa «Claim e rimetti in stake»)':'')+'.','warn');return}
@@ -955,13 +1057,147 @@ function stopRun(a,plan){
   });
 }
 
+// Card del Quarto wallet: indirizzo completo, stato on-chain, importo del gas (modificabile).
+function renderQuarto(){
+  if(!$('quartoCard'))return;
+  var a=CFG.quarto,qp=$('quartoPill'),qs=$('quartoState'),gn=$('gasAmountNote');
+  if(qp){
+    var linked=Boolean(findInAccounts(a));
+    if(!isMetaMask()){qp.textContent='fuori MetaMask';qp.className='pill warn'}
+    else if(linked){qp.textContent='collegato ✓';qp.className='pill ok'}
+    else{qp.textContent='da collegare';qp.className='pill warn'}
+  }
+  if(qs){
+    if(!S.loaded)qs.textContent='Lettura dello stato on-chain in corso…';
+    else{
+      var p=[];p.push(fmtEth(S.eth[a]||0n));p.push(fmtKfk(S.kfk[a]||0n));
+      if(S.member[a]>0)p.push('membro #'+S.member[a]+(S.ref[a]&&!/^0x0{40}$/.test(low(S.ref[a]))?' · referral '+short(S.ref[a]):' · origine'));
+      else if(S.member[a]===0)p.push('non registrato nel referral');
+      if(S.managed[a]===true)p.push('gestito da c1 · incasso '+short(S.payout[a]));
+      else if(S.managed[a]===false)p.push(addrEq(S.payout[a],a)?'incasso: se stesso':'incasso: '+short(S.payout[a]));
+      if((S.staked[a]||0n)>0n)p.push('in stake '+fmtKfk(S.staked[a]));
+      qs.textContent=p.join(' · ');
+    }
+  }
+  if(gn){
+    var w=gasAmtWei();
+    if(w<=0n)gn.textContent='Importo del gas non valido: scrivi un numero di ETH maggiore di zero (es. 0.0001).';
+    else{
+      var th=w/2n;if(th>BigInt(CFG.gasDoneWei))th=BigInt(CFG.gasDoneWei);
+      gn.textContent='Gas scelto: '+fmtEth(w)+' al Quarto wallet (passo 10, stesso importo del passo 1). Il passo risulta fatto quando il quarto ha almeno '+fmtEth(th)+' di ETH. Oggi il quarto ha '+(S.loaded?fmtEth(S.eth[a]||0n):'—')+'.';
+    }
+  }
+}
+
+// ---------------- Faucet settimanale (v9): gocce di KFK ai wallet, senza claim obbligatorio ----------------
+var FAUCET_KEY='kfk_faucet_last_v1';
+var FAUCET_DAYS=7;
+function faucetAmtWei(){
+  var el=$('faucetAmount'),raw=el?String(el.value||'').trim():'0.5';
+  raw=raw.replace(/\s+/g,'').replace(',','.');
+  var n=parseFloat(raw);
+  if(!isFinite(n)||n<=0)return 0n;
+  return BigInt(Math.round(n*1000000))*1000000000000n; // 6 decimali
+}
+function faucetLast(){try{var r=localStorage.getItem(FAUCET_KEY);if(!r)return null;var o=JSON.parse(r);if(o&&o.ts)return o}catch(e){}return null}
+function faucetSave(amt){
+  var o={ts:Date.now(),amt:String(amt),wallets:[CFG.nodo,CFG.terzo,CFG.quarto]};
+  try{localStorage.setItem(FAUCET_KEY,JSON.stringify(o))}catch(e){}
+  return o;
+}
+function faucetDaysLeft(o){
+  if(!o)return FAUCET_DAYS;
+  var ms=FAUCET_DAYS*86400000-(Date.now()-o.ts);
+  return ms<=0?0:Math.ceil(ms/86400000);
+}
+function faucetDate(ts){try{return new Date(ts).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'})}catch(e){return ''}}
+function faucetTargets(){return [['nodo',CFG.nodo],['terzo',CFG.terzo],['quarto',CFG.quarto]]}
+function renderFaucet(){
+  if(!$('faucetCard'))return;
+  var amt=faucetAmtWei(),o=faucetLast(),left=faucetDaysLeft(o);
+  var p=$('faucetPill');
+  if(p){
+    if(!S.loaded){p.textContent='lettura…';p.className='pill'}
+    else if(!o){p.textContent='mai inviata';p.className='pill'}
+    else if(left<=0){p.textContent='goccia di questa settimana: pronta';p.className='pill ok'}
+    else{p.textContent='già mandata · prossima tra '+left+' '+(left===1?'giorno':'giorni');p.className='pill acc'}
+  }
+  var an=$('faucetAmountNote');
+  if(an){
+    if(amt<=0n)an.textContent='Importo non valido: scrivi un numero di KFK maggiore di zero (es. 0.5).';
+    else an.textContent='Goccia scelta: '+fmtKfk(amt)+' a testa = '+fmtKfk(amt*3n)+' in tutto dai tre wallet (KFK Nodo, Terzo wallet, Quarto wallet). c1 oggi ha '+(S.loaded?fmtKfk(S.kfk[CFG.c1]||0n):'—')+'.';
+  }
+  var n=$('faucetNote');
+  if(n){
+    var base=o?('Ultima goccia: '+faucetDate(o.ts)+' ('+fmtKfk(hexToBig(o.amt||'0'))+' a testa). '):'Nessuna goccia ancora: questa è la prima. ';
+    var next=!o?'':(left>0?('Prossima goccia tra '+left+' '+(left===1?'giorno':'giorni')+' (una ogni '+FAUCET_DAYS+' giorni). '):'La goccia di questa settimana è pronta (è passata una settimana). ');
+    n.textContent=base+next+'Nessun blocco: puoi mandarla anche prima. Il pulsante firma con c1: prima i tre transfer, poi (se l\'opzione è spuntata) approve + stake dal wallet che riceve. Ogni firma si conferma nella finestrella di MetaMask.';
+  }
+  var b=$('btnFaucet');
+  if(b){
+    var ok=Boolean(S.loaded&&amt>0n&&isMetaMask()&&S.chainId===CFG.chainHex&&!S.busy&&findInAccounts(CFG.c1));
+    b.disabled=!ok;
+    b.textContent='Manda la goccia di questa settimana'+(o&&left>0?' (prima del previsto: mancano '+left+' '+(left===1?'giorno':'giorni')+')':'');
+  }
+}
+function faucetRun(){
+  // fst: stesso messaggio nella barra in cima e dentro la card Faucet (così l'esito si legge dove si tocca il pulsante)
+  function fst(m,c){status(m,c);var e=$('faucetStatus');if(e){e.className='status show '+(c||'');e.textContent=m}}
+  if(S.busy){fst('Attendi: una firma è già in corso.','warn');return Promise.resolve()}
+  if(!isMetaMask()){fst('Apri questa pagina dentro il browser di MetaMask.','warn');return Promise.resolve()}
+  if(S.chainId!==CFG.chainHex){fst('Sei su un\'altra rete: passa a Base in MetaMask.','warn');return Promise.resolve()}
+  var amt=faucetAmtWei();
+  if(amt<=0n){fst('Importo del faucet non valido: scrivi un numero di KFK maggiore di zero (es. 0.5).','err');return Promise.resolve()}
+  var c=findInAccounts(CFG.c1);
+  if(!c){fst('Per il faucet serve c1 collegato a questa pagina: tocca «Collega i 4 conti» e spunta c1.','err');return Promise.resolve()}
+  if((S.kfk[CFG.c1]||0n)<amt*3n){fst('Il c1 ha '+fmtKfk(S.kfk[CFG.c1]||0n)+', non basta per tre gocce da '+fmtKfk(amt)+': abbassa l\'importo.','err');return Promise.resolve()}
+  var wantStake=!!($('faucetStakeOpt')&&$('faucetStakeOpt').checked);
+  var targets=faucetTargets(),done=[],staked=[],notLinked=[],i=0;
+  S.busy=true;S.auto=false;S.manual=true;S.restake='';
+  S.account=c;S.view=c;S.viewPinned=false;render();
+  function nextDrop(){
+    if(i>=targets.length)return Promise.resolve();
+    var pair=targets[i++],who=pair[0],w=pair[1];
+    S.account=findInAccounts(CFG.c1)||c;S.view=S.account;S.viewPinned=false;render();
+    fst('Faucet: goccia di '+fmtKfk(amt)+' a '+whoShort(who)+' — conferma in MetaMask…','warn');
+    return send('transfer('+btnName(who)+', '+fmtKfk(amt)+') · c1',CFG.token,SEL.transfer+padAddr(w)+padUint(amt),'0x0').then(function(){
+      done.push(who);return nextDrop();
+    });
+  }
+  function nextStake(){
+    if(!wantStake||i>=targets.length)return Promise.resolve();
+    var pair=targets[i++],who=pair[0],w=pair[1],linked=findInAccounts(w);
+    if(!linked){notLinked.push(who);return nextStake()}
+    S.account=linked;S.view=linked;S.viewPinned=false;S.manual=true;render();
+    return readState().then(function(){
+      if(!((S.kfk[w]||0n)>0n)){notLinked.push(who);return nextStake()}
+      return runStake(who).then(function(){staked.push(who);return nextStake()});
+    });
+  }
+  return nextDrop().then(function(){i=0;return nextStake()}).then(function(){return readState()}).then(function(){
+    S.busy=false;S.auto=false;faucetSave(amt);render();
+    var msg='Fatto ✓ Goccia di questa settimana: '+fmtKfk(amt)+' a testa a '+done.map(function(w){return btnName(w)}).join(', ')+' (da c1).';
+    if(wantStake){
+      msg+='\nIn stake subito: '+(staked.length?staked.map(function(w){return btnName(w)+' ('+fmtKfk(S.staked[accountForRole(w)]||0n)+' in stake)'}).join(', '):'nessuno')+'.';
+      if(notLinked.length)msg+='\nNON messi in stake: '+notLinked.map(function(w){return btnName(w)}).join(', ')+' non collegato a questa pagina: la sua goccia resta nel wallet, mettila in stake col suo passo (8-9 per nodo e terzo, 14 per il quarto) o con «Claim e rimetti in stake» dopo averlo collegato.';
+    }else msg+='\nOpzione «e mettili in stake subito» non spuntata: le gocce restano nei wallet.';
+    msg+='\nProssima goccia tra '+faucetDaysLeft(faucetLast())+' giorni (nessun blocco: puoi mandarla anche prima).';
+    fst(msg,'ok');
+  }).catch(function(e){
+    var m=(e&&e.message)||String(e);
+    if(/denied|rejected|cancel|rifiutata|4001/i.test(m))m='Firma annullata in MetaMask. Puoi riprovare quando vuoi.';
+    S.busy=false;S.auto=false;render();
+    fst('Faucet interrotto: '+m+(done.length?'\nGocce già inviate: '+done.join(', ')+'.':'\nNessuna goccia inviata.'),'err');
+  });
+}
+
 function render(){
   if(!S.viewPinned||!S.view)S.view=S.account||'';
   var r=roleOf(S.account),rv=roleOf(S.view),vLinked=Boolean(S.view&&findInAccounts(S.view));
   $('accAddr').textContent=S.view||'non collegato';
   $('accRole').textContent=roleLabel(rv);
   var ap=$('accPill');
-  var rn=rv==='c1'?'c1':(rv==='nodo'?'KFK Nodo':(rv==='terzo'?'Terzo':''));
+  var rn=rv==='c1'?'c1':(rv==='nodo'?'KFK Nodo':(rv==='terzo'?'Terzo':(rv==='quarto'?'Quarto':'')));
   if(!isMetaMask()){ap.textContent='fuori MetaMask';ap.className='pill warn'}
   else if(!S.view){ap.textContent='da collegare';ap.className='pill warn'}
   else if(rv==='altro'){ap.textContent='conto non previsto';ap.className='pill warn'}
@@ -979,6 +1215,7 @@ function render(){
   $('c1Short').textContent='('+short(CFG.c1)+')';
   $('nodoShort').textContent='('+short(CFG.nodo)+')';
   $('terzoShort').textContent='('+short(CFG.terzo)+')';
+  $('quartoShort').textContent='('+short(CFG.quarto)+')';
   function meta(a){
     if(!S.loaded)return 'lettura…';
     var p=[];
@@ -993,6 +1230,7 @@ function render(){
   $('c1Meta').textContent=meta(CFG.c1);
   $('nodoMeta').textContent=meta(CFG.nodo);
   $('terzoMeta').textContent=meta(CFG.terzo);
+  $('quartoMeta').textContent=meta(CFG.quarto);
   if($('accMeta'))$('accMeta').textContent=S.view?(S.loaded?meta(S.view):'lettura…'):'—';
   if($('accSign')){
     var sg;
@@ -1014,7 +1252,7 @@ function render(){
   if($('stakeAmountNote')){
     var amtNow=stakeAmtWei(),c1Now=S.kfk[CFG.c1]||0n,msgAmt;
     if(amtNow<=0n)msgAmt='Importo non valido: scrivi un numero di KFK maggiore di zero (es. 100).';
-    else msgAmt='Importo scelto: '+fmtKfk(amtNow)+' a testa = '+fmtKfk(amtNow*2n)+' in tutto. c1 oggi ha '+fmtKfk(c1Now)+(c1Now>=amtNow*2n?' ✓':' — attenzione: con questo importo c1 non basta per due invii.');
+    else msgAmt='Importo scelto: '+fmtKfk(amtNow)+' a testa = '+fmtKfk(amtNow*3n)+' in tutto (KFK Nodo, Terzo wallet e Quarto wallet). c1 oggi ha '+fmtKfk(c1Now)+(c1Now>=amtNow*3n?' ✓':' — attenzione: con questo importo c1 non basta per tre invii.');
     $('stakeAmountNote').textContent=msgAmt;
   }
 
@@ -1040,8 +1278,10 @@ function render(){
   drawSteps($('stakeSteps'),slist,nx);
   renderRestake();
   renderStop();
+  renderQuarto();
+  renderFaucet();
 
-  var ROLES=['c1','nodo','terzo'],BID={c1:'accBtnC1',nodo:'accBtnNodo',terzo:'accBtnTerzo'},DID={c1:'accDotC1',nodo:'accDotNodo',terzo:'accDotTerzo'};
+  var ROLES=['c1','nodo','terzo','quarto'],BID={c1:'accBtnC1',nodo:'accBtnNodo',terzo:'accBtnTerzo',quarto:'accBtnQuarto'},DID={c1:'accDotC1',nodo:'accDotNodo',terzo:'accDotTerzo',quarto:'accDotQuarto'};
   var allLinked=true;
   ROLES.forEach(function(rl){
     var b=$(BID[rl]),d=$(DID[rl]),ad=accountForRole(rl),linked=Boolean(findInAccounts(ad)),on=same(S.view,ad);
@@ -1050,13 +1290,13 @@ function render(){
     if(d)d.textContent=linked?(on?'✓ in uso':'collegato'):'da collegare';
   });
   var bca=$('btnConnectAll');
-  if(bca){bca.style.display=isMetaMask()?'block':'none';bca.textContent=allLinked?'Collega i 3 conti ✓ (già collegati)':'Collega i 3 conti'}
+  if(bca){bca.style.display=isMetaMask()?'block':'none';bca.textContent=allLinked?'Collega i 4 conti ✓ (già collegati)':'Collega i 4 conti'}
   var wrong=Boolean(isMetaMask()&&S.account&&nx&&roleOf(S.account)!==nx.who);
   var hb=$('switchHelp'),hp=$('switchHelpPill'),hn=$('helpNeed');
   if(hb){hb.className='card help'+(wrong?' hi':'')}
   if(hp){hp.textContent=wrong?'conto da cambiare':'sempre valido';hp.className='pill'+(wrong?' warn':'')}
   if(hn){hn.textContent=wrong?('Ora in MetaMask hai '+roleLabel(r)+'. Per il passo '+nx.n+' ('+nx.short+') serve '+whoShort(nx.who)+'.'):(nx?'Prossimo passo: n. '+nx.n+' con '+whoShort(nx.who)+'.':'')}
-  if(S.loaded&&pending().length===0){status('Tutti i passi sono completati: KFK Nodo e terzo wallet sono registrati, tutti e due gestiti da c1 e con lo stake di prova attivo.','ok')}
+  if(S.loaded&&pending().length===0){status('Tutti i passi sono completati: KFK Nodo, terzo wallet e Quarto wallet sono registrati, tutti e tre gestiti da c1 e con lo stake di prova attivo.','ok')}
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
@@ -1166,6 +1406,27 @@ function runGas(){
   });
 }
 
+// Passo 10: c1 manda il gas al Quarto wallet (stesso importo del passo 1, campo modificabile).
+function runGasQuarto(){
+  var amt=gasAmtWei(),a=CFG.quarto;
+  if(amt<=0n)return Promise.reject(new Error('Importo del gas non valido: scrivi un numero di ETH maggiore di zero (es. 0.0001).'));
+  if(ethBalOf(S.account)<amt)return Promise.reject(new Error('Il conto che firma non ha abbastanza ETH per inviare '+fmtEth(amt)+'.'));
+  return ensureChain().then(function(){
+    return confirmProviderFrom('Invio gas al Quarto wallet');
+  }).then(function(ok){
+    if(!ok)throw new Error('Invio gas annullato: in MetaMask è attivo un altro conto. Scegli il conto giusto e riprova.');
+    status('Invio '+fmtEth(amt)+' al Quarto wallet ('+short(a)+'): conferma in MetaMask…','warn');
+    return window.ethereum.request({method:'eth_sendTransaction',params:[{from:S.account,to:a,value:'0x'+amt.toString(16)}]});
+  }).then(function(h){
+    status('Inviato a '+short(a)+', attendo la conferma…','warn');
+    return waitReceipt(h);
+  }).then(function(rc){
+    if(rc.status==='0x0')throw new Error('Invio fallito verso '+short(a));
+    if(rc.from&&!same(rc.from,S.account))throw new Error('MetaMask ha firmato da '+rc.from+' invece che da '+S.account+': invio gas non valido, non proseguo.');
+    return readState().then(function(){return true});
+  });
+}
+
 function runNext(){
   if(S.busy)return Promise.resolve();
   var nx=pending()[0];
@@ -1186,7 +1447,7 @@ function runNext(){
   return nx.run().then(function(){
     var after=pending()[0];
     if(!after){
-      status('Fatto ✓ Tutti i passi completati: KFK Nodo e terzo wallet sono registrati, gestiti da c1 e con lo stake di prova attivo.','ok');
+      status('Fatto ✓ Tutti i passi completati: KFK Nodo, terzo wallet e Quarto wallet sono registrati, gestiti da c1 e con lo stake di prova attivo.','ok');
       S.busy=false;S.auto=false;render();return;
     }
     if(after.who===nx.who){
@@ -1244,7 +1505,7 @@ function onPickRole(rl){
   var already=same(S.view,want)&&S.viewPinned;
   S.view=want;S.viewPinned=true;render();
   if(!already){
-    status('Stai consultando '+whoShort(rl)+': '+want+'.\nQuesto conto non è collegato a questa pagina: per firmare con questo conto serve collegarlo in MetaMask. Tocca di nuovo il pulsante «'+btnName(rl)+'» (oppure «Collega i 3 conti») per aprire la finestrella e spuntarlo.\nLa firma resta su '+(S.account?whoShort(roleOf(S.account)):'nessun conto')+'.','warn');
+    status('Stai consultando '+whoShort(rl)+': '+want+'.\nQuesto conto non è collegato a questa pagina: per firmare con questo conto serve collegarlo in MetaMask. Tocca di nuovo il pulsante «'+btnName(rl)+'» (oppure «Collega i 4 conti») per aprire la finestrella e spuntarlo.\nLa firma resta su '+(S.account?whoShort(roleOf(S.account)):'nessun conto')+'.','warn');
     return;
   }
   status('Apro la finestrella di MetaMask: spunta '+whoShort(rl)+' ('+want+') e conferma…','warn');
@@ -1270,21 +1531,26 @@ function copyText(t){
 }
 $('btnCopyAcc').onclick=function(){
   var a=S.view||'';
-  if(!a){status('Nessun indirizzo da copiare: tocca uno dei 3 conti.','warn');return}
+  if(!a){status('Nessun indirizzo da copiare: tocca uno dei 4 conti.','warn');return}
   copyText(a).then(function(){status('Indirizzo copiato: '+a,'ok')}).catch(function(){status('Copia non riuscita: l\'indirizzo è '+a,'warn')});
 };
 $('accBtnC1').onclick=function(){onPickRole('c1')};
 $('accBtnNodo').onclick=function(){onPickRole('nodo')};
 $('accBtnTerzo').onclick=function(){onPickRole('terzo')};
+$('accBtnQuarto').onclick=function(){onPickRole('quarto')};
+$('btnCopyQuarto').onclick=function(){
+  var a=CFG.quarto;
+  copyText(a).then(function(){status('Indirizzo del Quarto wallet copiato: '+a,'ok')}).catch(function(){status('Copia non riuscita: l\'indirizzo del Quarto wallet è '+a,'warn')});
+};
 $('btnConnectAll').onclick=function(){
   if(!isMetaMask()){status('Apri questa pagina dentro il browser di MetaMask.','warn');return}
-  status('Apro la finestrella di MetaMask: spunta tutti e tre i conti (c1, KFK Nodo, Terzo wallet) e conferma…','warn');
+  status('Apro la finestrella di MetaMask: spunta tutti e quattro i conti (c1, KFK Nodo, Terzo wallet, Quarto wallet) e conferma…','warn');
   window.ethereum.request({method:'eth_requestAccounts'}).then(function(){
     return refreshAccount();
   }).then(function(){
     var l=validAccounts(S.accounts),names=l.map(function(a){return whoShort(roleOf(a))||short(a)});
-    if(!l.length){status('Nessun conto collegato: nella finestrella di MetaMask spunta c1, KFK Nodo e Terzo wallet e conferma.','warn');return}
-    status('Conti collegati ('+l.length+'): '+names.join(', ')+'.'+(l.length<3?' Se ne manca qualcuno, riprova «Collega i 3 conti» e spunta tutti e tre nella finestrella.':' Ora tocca il pulsante del conto che ti serve: lo switch funziona senza uscire dalla pagina.'),l.length>=3?'ok':'warn');
+    if(!l.length){status('Nessun conto collegato: nella finestrella di MetaMask spunta c1, KFK Nodo, Terzo wallet e Quarto wallet e conferma.','warn');return}
+    status('Conti collegati ('+l.length+'): '+names.join(', ')+'.'+(l.length<4?' Se ne manca qualcuno, riprova «Collega i 4 conti» e spunta tutti e quattro nella finestrella.':' Ora tocca il pulsante del conto che ti serve: lo switch funziona senza uscire dalla pagina.'),l.length>=4?'ok':'warn');
     return readState().then(function(){maybeResume()});
   }).catch(function(e){
     var m=(e&&e.message)||String(e);
@@ -1294,12 +1560,18 @@ $('btnConnectAll').onclick=function(){
 };
 $('btnRestakeNodo').onclick=function(){restakeWallet('nodo')};
 $('btnRestakeTerzo').onclick=function(){restakeWallet('terzo')};
+$('btnRestakeQuarto').onclick=function(){restakeWallet('quarto')};
 $('btnStopUnlock').onclick=stopUnlock;
 $('btnStopPinSave').onclick=stopPinSave;
 $('btnStopPinClear').onclick=stopPinClearClick;
 $('btnStopC1').onclick=function(){stopWallet(CFG.c1)};
 $('btnStopNodo').onclick=function(){stopWallet(CFG.nodo)};
 $('btnStopTerzo').onclick=function(){stopWallet(CFG.terzo)};
+$('btnStopQuarto').onclick=function(){stopWallet(CFG.quarto)};
+$('btnFaucet').onclick=function(){faucetRun()};
+if($('gasAmount')){$('gasAmount').oninput=function(){render()};$('gasAmount').onchange=function(){render()}}
+if($('faucetAmount')){$('faucetAmount').oninput=function(){renderFaucet()};$('faucetAmount').onchange=function(){renderFaucet()}}
+if($('faucetStakeOpt'))$('faucetStakeOpt').onchange=function(){renderFaucet()};
 $('btnStopReadOther').onclick=stopOtherRead;
 $('btnStopCopyKill').onclick=function(){
   var t=$('stopKillText')?$('stopKillText').textContent:'KFK_REAL_KILL_SWITCH=true';
@@ -1341,7 +1613,7 @@ function maybeResume(){
   if(!S.waitSwitch||S.busy||!isMetaMask())return;
   var nx=pending()[0];
   if(!nx){S.waitSwitch=false;return}
-  // se il conto è stato scelto a mano con i 3 pulsanti, la scelta resta: non lo cambio io
+  // se il conto è stato scelto a mano con i 4 pulsanti, la scelta resta: non lo cambio io
   if(S.manual&&roleOf(S.account)!==nx.who)return;
   if(roleOf(S.account)!==nx.who){
     var want=accountForRole(nx.who);

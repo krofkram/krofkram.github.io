@@ -3025,7 +3025,7 @@
       <div class="brand-sub">
         <span class="badge badge-info">Multi-Chain &amp; Browser KFK</span>
         <span class="badge badge-warn badge-conn" id="connStatus" title="Clicca per collegare o cambiare wallet"><span class="status-dot"></span><span id="connStatusText">Wallet: non connesso</span></span>
-        <span class="acct-strip" id="acctStrip" role="group" aria-label="Cambia conto MetaMask: c1, KFK Nodo, Terzo wallet o altri conti collegati"></span>
+        <span class="acct-strip" id="acctStrip" role="group" aria-label="Cambia conto MetaMask: c1, KFK Nodo, Terzo wallet, Quarto wallet o altri conti collegati"></span>
       </div>
     </div>
   </div>
@@ -6778,7 +6778,7 @@ contract KFKToken {
   }
 
   /* ===== v17.8: switch rapido del conto attivo nell'header =====
-     Pulsanti: c1, KFK Nodo, Terzo wallet + ogni altro conto restituito da eth_accounts (etichetta 0x1234…abcd).
+     Pulsanti: c1, KFK Nodo, Terzo wallet, Quarto wallet (v17.9) + ogni altro conto restituito da eth_accounts (etichetta 0x1234…abcd).
      - se il conto e' gia' tra quelli collegati a MetaMask: connectedAccount cambia subito e tutta l'app si aggiorna;
      - se non e' collegato: si chiede a MetaMask di collegarlo (wallet_requestPermissions, poi eth_requestAccounts) e si rilegge eth_accounts;
      - la scelta si ricorda in localStorage (kfk_active_account_v1, condivisa con wallet-operativi.html) e si riapplica all'avvio se il conto e' ancora collegato.
@@ -6787,6 +6787,7 @@ contract KFKToken {
   const ACCT_STRIP_WO_KEY = "kfk_wo_acct_v1";
   const ACCT_STRIP_DEFAULT_NODO = "0x56497a3377c237e242a66df185be7c7cfa1471d6";
   const ACCT_STRIP_DEFAULT_TERZO = "0x6c7c6bf1ccf37679f8bdc2b0db2d38b93e96a38b";
+  const ACCT_STRIP_DEFAULT_QUARTO = "0xeebd227720a868a7675fbda36b5c24e917560691"; // v17.9: Quarto wallet (Account 4)
   function acctStripIsAddr(a) { return typeof a === "string" && /^0x[a-fA-F0-9]{40}$/.test(a); }
   function acctStripKnown() {
     let nodo = ACCT_STRIP_DEFAULT_NODO, terzo = ACCT_STRIP_DEFAULT_TERZO;
@@ -6799,7 +6800,8 @@ contract KFKToken {
     return [
       { id: "c1", label: "c1", addr: PRIMARY_WALLET },
       { id: "nodo", label: "KFK Nodo", addr: nodo },
-      { id: "terzo", label: "Terzo", addr: terzo }
+      { id: "terzo", label: "Terzo", addr: terzo },
+      { id: "quarto", label: "Quarto", addr: ACCT_STRIP_DEFAULT_QUARTO }
     ];
   }
   function acctStripSaved() {
