@@ -6,7 +6,7 @@
 <title>KROFKRAM v17.6 — KFK Platform</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; frame-src 'self' blob: https:; object-src 'none'; base-uri 'self'; form-action 'self';" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<meta name="description" content="KROFKRAM — KFK Platform: un solo KFK su Base, stake nel pool con premi pre-finanziati, referral a 1 livello, wallet operativi gestiti da c1 e bot di trading con stop e take profit. Tutto verificabile on-chain. Il trading comporta rischi: nessun guadagno è garantito." />
+<meta name="description" content="KROFKRAM — KFK Platform: una nuova idea di mining. Semplice, trasparente, tua. KROFKRAM è la rete KFK: wallet che lavorano per te, stake con premi già finanziati, bot con regole automatiche e tutto verificabile on-chain su Base. Il trading comporta rischi: nessun guadagno è garantito." />
 <meta name="theme-color" content="#0b1220" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,18 +14,18 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="KROFKRAM — KFK Platform" />
 <meta property="og:url" content="https://krofkram.github.io/" />
-<meta property="og:title" content="KROFKRAM — KFK Platform | Stake, referral e bot di trading con regole automatiche" />
-<meta property="og:description" content="Un solo KFK, nessun mint dal pool. Stake con premi pre-finanziati, referral a 1 livello, STOP e Pausa con PIN e bot con stop e take profit. Tutto verificabile on-chain su Base. Il trading comporta rischi: nessun guadagno è garantito." />
+<meta property="og:title" content="KROFKRAM — KFK Platform | Una nuova idea di mining. Semplice, trasparente, tua." />
+<meta property="og:description" content="KROFKRAM è la rete KFK: wallet che lavorano per te, stake con premi già finanziati, bot con regole automatiche e tutto verificabile on-chain su Base. Il trading comporta rischi: nessun guadagno è garantito." />
 <meta property="og:image" content="https://krofkram.github.io/og-cover.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="KROFKRAM — KFK Platform: un solo KFK. Stake, referral e bot di trading con regole automatiche. Nessun rendimento garantito." />
+<meta property="og:image:alt" content="KROFKRAM — KFK Platform: una nuova idea di mining. Semplice, trasparente, tua. KROFKRAM è la rete KFK: wallet che lavorano per te, stake con premi già finanziati, bot con regole automatiche. Nessun rendimento garantito." />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="KROFKRAM — KFK Platform | Stake, referral e bot di trading con regole automatiche" />
-<meta name="twitter:description" content="Un solo KFK, nessun mint dal pool: stake con premi pre-finanziati, referral a 1 livello, STOP e Pausa con PIN, bot con stop e take profit. Il trading comporta rischi, nessun guadagno garantito." />
+<meta name="twitter:title" content="KROFKRAM — KFK Platform | Una nuova idea di mining. Semplice, trasparente, tua." />
+<meta name="twitter:description" content="KROFKRAM è la rete KFK: wallet che lavorano per te, stake con premi già finanziati, bot con regole automatiche e tutto verificabile on-chain. Il trading comporta rischi, nessun guadagno garantito." />
 <meta name="twitter:image" content="https://krofkram.github.io/og-cover.png" />
-<meta name="twitter:image:alt" content="KROFKRAM — KFK Platform: un solo KFK. Stake, referral e bot di trading con regole automatiche. Nessun rendimento garantito." />
+<meta name="twitter:image:alt" content="KROFKRAM — KFK Platform: una nuova idea di mining. Semplice, trasparente, tua. KROFKRAM è la rete KFK: wallet che lavorano per te, stake con premi già finanziati, bot con regole automatiche. Nessun rendimento garantito." />
 <link rel="canonical" href="https://krofkram.github.io/" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -2249,7 +2249,8 @@
     box-sizing: border-box;
     overflow-wrap: anywhere;
   }
-  .v165-founder-strip[data-state="founder"] {
+  #founderNodeStrip[hidden]{display:none!important}
+.v165-founder-strip[data-state="founder"] {
     border-color: rgba(251, 191, 36, 0.55);
     background: linear-gradient(135deg, rgba(30, 41, 59, 0.96), rgba(69, 26, 3, 0.32));
   }
@@ -3072,6 +3073,46 @@ body.upd-on{padding-bottom:86px}
 .land-qr-txt h2{margin:0 0 4px;font-size:.98rem;letter-spacing:-.01em}
 .land-qr-url{margin:0 0 6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;font-weight:700;color:#7dd3fc;word-break:break-all}
 .land-qr-txt .small-note{margin:0;font-size:.72rem}
+/* === KROFKRAM v17.12: riquadro pubblico «Risultati del bot KFK» (legge ./bot-risultati.json) === */
+.land-bot{border:1px solid var(--border);border-radius:18px;background:rgba(12,19,33,.74);padding:15px 13px;margin-bottom:14px;animation:landIn .42s ease backwards}
+.land-bot .land-h2{margin-top:0}
+.land-bot .land-tag.st-on{color:#a7f3d0;border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.10)}
+.land-bot .land-tag.st-wait{color:#fde68a;border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.10)}
+.land-bot .land-tag.st-off{color:#cbd5e1;border-color:rgba(148,163,184,.35);background:rgba(148,163,184,.10)}
+.land-bot-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 0 10px}
+.land-bot-bar span{min-width:0;font-size:.71rem;color:var(--muted);line-height:1.35}
+.land-bot-bar .btn-sm{flex:0 0 auto;padding:5px 10px;font-size:.72rem;border-radius:999px;border:1px solid rgba(56,189,248,.4);background:rgba(56,189,248,.10);color:#7dd3fc;font-weight:700;cursor:pointer}
+.land-bot-bar .btn-sm:hover,.land-bot-bar .btn-sm:focus-visible{border-color:rgba(56,189,248,.7);background:rgba(56,189,248,.16);outline:none}
+.land-bot-bar .btn-sm[disabled]{opacity:.55;cursor:default}
+.land-bot-kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.land-bot-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.land-bot-mi{min-width:0;padding:8px 10px;border-radius:12px;border:1px solid var(--border);background:rgba(15,23,38,.5)}
+.land-bot-mv{display:block;margin-top:2px;font-size:.9rem;font-weight:800;line-height:1.2;word-break:break-word;font-variant-numeric:tabular-nums}
+.land-bot-mi.land-bot-chips{grid-column:1 / -1}
+.land-bot-chips-r{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.land-chip{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid rgba(56,189,248,.35);background:rgba(56,189,248,.08);color:#9fd4f7;font-size:.68rem;font-weight:700;letter-spacing:.02em;line-height:1.5;white-space:nowrap}
+.land-bot-k{min-width:0;padding:9px 10px;border-radius:12px;border:1px solid var(--border);background:rgba(15,23,38,.72)}
+.land-bot-kl{display:block;font-size:.62rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);line-height:1.25}
+.land-bot-v{display:block;margin-top:3px;font-size:1rem;font-weight:800;letter-spacing:-.01em;line-height:1.2;word-break:break-word;font-variant-numeric:tabular-nums}
+.land-bot-v.pos,.land-bot-ope.pos,.land-bot-opn.pos,.land-bot .pos{color:#34d399}
+.land-bot-v.neg,.land-bot-ope.neg,.land-bot-opn.neg,.land-bot .neg{color:#f87171}
+.land-bot-v.neu,.land-bot-ope.neu,.land-bot-opn.neu,.land-bot .neu{color:var(--text)}
+.land-bot-msg{margin:10px 0 0;padding:9px 11px;border-radius:12px;border:1px solid rgba(56,189,248,.28);background:rgba(56,189,248,.07);color:#cfe3f7;font-size:.76rem;line-height:1.42}
+.land-bot-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.land-bot-op{display:grid;grid-template-columns:46px minmax(0,1fr) auto auto;align-items:center;gap:6px;min-width:0;padding:8px 9px;border-radius:11px;border:1px solid var(--border);background:rgba(15,23,38,.62);font-size:.74rem;line-height:1.25}
+.land-bot-opd{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.land-bot-opp{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:#dbe6f5}
+.land-bot-ope{font-weight:700;white-space:nowrap}
+.land-bot-opn{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.land-bot-risk{margin-top:10px}
+.land-bot-risk code{font-size:.7rem}
+@media (max-width:380px){
+  .land-bot-op{grid-template-columns:40px minmax(0,1fr) auto auto;gap:5px;font-size:.7rem;padding:7px 8px}
+  .land-bot-v{font-size:.94rem}
+}
+@media (prefers-reduced-motion: reduce){
+  .land-bot{animation:none!important;opacity:1!important;transform:none!important}
+}
 @keyframes landIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes landFloat{from{transform:translateY(0)}to{transform:translateY(-2.5px)}}
 @media (min-width:560px){
@@ -3148,8 +3189,8 @@ body.upd-on{padding-bottom:86px}
   <div class="land" id="startLanding">
     <section class="land-hero" id="startHero" aria-labelledby="startHeroTitle">
       <span class="land-kicker">KROFKRAM — KFK Platform</span>
-      <h1 class="land-title" id="startHeroTitle">Un solo <span class="land-grad">KFK</span>. Tutto verificabile on-chain.</h1>
-      <p class="land-lead">Stake con premi pre-finanziati, referral a 1 livello, wallet operativi gestiti da c1 e bot di trading con stop e take profit. Regole automatiche, nessun rendimento garantito.</p>
+      <h1 class="land-title" id="startHeroTitle">Una nuova idea di <span class="land-grad">mining</span>. Semplice, trasparente, tua.</h1>
+      <p class="land-lead">KROFKRAM è la rete KFK: wallet che lavorano per te, stake con premi già finanziati, bot con regole automatiche e tutto verificabile on-chain.</p>
       <h2 class="land-h2" id="startStepsTitle"><span>Inizia in 3 passi</span><span class="land-tag">Senza fretta</span></h2>
       <div class="land-steps" aria-labelledby="startStepsTitle">
         <button class="land-step" id="startStep1" type="button" data-quick-action="connect">
@@ -3194,6 +3235,29 @@ body.upd-on{padding-bottom:86px}
       </div>
     </section>
 
+    <section class="land-bot" id="botRisultati" aria-labelledby="botRisTitle">
+      <h2 class="land-h2" id="botRisTitle"><span>Risultati del bot KFK</span><span class="land-tag st-off" id="botRisStato">In lettura</span></h2>
+      <div class="land-bot-bar">
+        <span id="botRisUpd" role="status" aria-live="polite">Leggo il file pubblico dei risultati…</span>
+        <button class="sec btn-sm" id="botRisAggiorna" type="button" aria-label="Aggiorna i risultati del bot KFK">Aggiorna</button>
+      </div>
+      <div class="land-bot-meta" id="botRisMeta" aria-live="polite" hidden>
+        <div class="land-bot-mi" id="botRisCapWrap" hidden><span class="land-bot-kl">Capitale del bot</span><strong class="land-bot-mv" id="botRisCapitale">—</strong></div>
+        <div class="land-bot-mi" id="botRisEspWrap" hidden><span class="land-bot-kl">In posizione</span><strong class="land-bot-mv" id="botRisEsposizione">—</strong></div>
+        <div class="land-bot-mi land-bot-chips" id="botRisCoinWrap" hidden><span class="land-bot-kl">Coin</span><span class="land-bot-chips-r" id="botRisCoin"></span></div>
+        <div class="land-bot-mi land-bot-chips" id="botRisValuteWrap" hidden><span class="land-bot-kl">Valute seguite</span><span class="land-bot-chips-r" id="botRisValute"></span></div>
+      </div>
+      <div class="land-bot-kpi" id="botRisKpi" aria-live="polite" hidden>
+        <div class="land-bot-k"><span class="land-bot-kl">Operazioni chiuse</span><strong class="land-bot-v" id="botRisChiuse">0</strong></div>
+        <div class="land-bot-k"><span class="land-bot-kl">Vinte / perse</span><strong class="land-bot-v" id="botRisVp"><span class="pos">0</span> / <span class="neg">0</span></strong></div>
+        <div class="land-bot-k"><span class="land-bot-kl">Risultato netto</span><strong class="land-bot-v neu" id="botRisNetto">0,00 $</strong></div>
+        <div class="land-bot-k"><span class="land-bot-kl">Accantonato per KFK</span><strong class="land-bot-v neu" id="botRisAccantonato">0,00 $</strong></div>
+      </div>
+      <p class="land-bot-msg" id="botRisMsg" hidden></p>
+      <ol class="land-bot-list" id="botRisList" aria-label="Ultime operazioni chiuse del bot" hidden></ol>
+      <p class="land-risk land-bot-risk" id="botRisRisk"><b>Onestà prima di tutto:</b> il trading comporta rischi: nessun guadagno è garantito. Questi sono i risultati reali del bot KFK su Coinbase, letti dal file pubblico <code>bot-risultati.json</code> del sito: niente saldi, niente chiavi. In verde i guadagni, in rosso le perdite.</p>
+    </section>
+
     <section class="land-qr" id="startQr" aria-labelledby="startQrTitle">
       <div class="land-qr-code"><svg viewBox="0 0 31 31" role="img" aria-label="QR code di https://krofkram.github.io/" focusable="false"><path fill="#f8fafc" d="M0 0h31v31h-31z"/><path stroke="#06101f" d="M1 1.5h7m1 0h1m1 0h1m1 0h3m1 0h3m3 0h7m-29 1h1m5 0h1m2 0h1m1 0h1m1 0h1m2 0h2m2 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h1m4 0h2m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h2m1 0h2m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m2 0h4m2 0h3m1 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h1m1 0h2m3 0h2m1 0h1m3 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h1m1 0h4m3 0h2m-19 1h7m4 0h2m4 0h1m4 0h2m3 0h1m-29 1h2m1 0h2m3 0h2m3 0h4m1 0h2m1 0h5m2 0h1m-27 1h2m1 0h2m2 0h2m1 0h2m3 0h1m2 0h7m-26 1h4m3 0h1m2 0h1m3 0h1m2 0h8m1 0h1m-27 1h1m2 0h3m2 0h3m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m2 0h3m-29 1h2m2 0h2m2 0h1m2 0h1m2 0h1m1 0h7m1 0h2m1 0h2m-29 1h1m1 0h5m2 0h1m1 0h2m3 0h2m2 0h2m1 0h1m-24 1h2m3 0h1m5 0h3m3 0h3m1 0h2m1 0h2m1 0h2m-28 1h1m2 0h1m1 0h2m4 0h1m1 0h3m2 0h1m1 0h1m1 0h1m1 0h2m1 0h1m-29 1h1m3 0h1m4 0h1m1 0h1m1 0h1m1 0h1m1 0h8m1 0h3m-29 1h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h5m1 0h1m1 0h1m1 0h2m-26 1h1m2 0h2m4 0h1m1 0h1m3 0h1m6 0h1m2 0h1m2 0h1m-29 1h1m1 0h1m2 0h2m2 0h1m2 0h1m1 0h2m1 0h1m1 0h10m-21 1h5m1 0h1m1 0h1m3 0h1m3 0h2m1 0h2m-29 1h7m1 0h4m1 0h1m1 0h2m1 0h3m1 0h1m1 0h1m2 0h1m-28 1h1m5 0h1m1 0h1m1 0h1m3 0h2m3 0h2m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m2 0h1m1 0h7m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m4 0h4m2 0h3m1 0h1m1 0h1m-26 1h1m1 0h3m1 0h1m1 0h4m1 0h2m2 0h8m2 0h1m-28 1h1m5 0h1m1 0h3m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m-28 1h7m2 0h1m3 0h2m2 0h1m1 0h1m1 0h2m1 0h1m1 0h1"/></svg></div>
       <div class="land-qr-txt">
@@ -3223,7 +3287,7 @@ body.upd-on{padding-bottom:86px}
   </div>
 
   <!-- KROFKRAM v16.5: Vista automatica Nodo Fondatore (Locale / Standby) -->
-  <section class="v165-founder-strip" id="founderNodeStrip" data-state="disconnected" aria-live="polite">
+  <section class="v165-founder-strip" id="founderNodeStrip" data-state="disconnected" hidden aria-live="polite">
     <div class="v165-founder-head">
       <div class="v165-founder-title-wrap">
         <span class="v165-founder-title" id="founderNodeTitle">Nodo Fondatore</span>
@@ -6856,6 +6920,8 @@ contract KFKToken {
     const msgEl = document.getElementById("founderNodeMessage");
     const panel = document.getElementById("founderNodeActivePanel");
     if (!strip || !titleEl || !badgeEl || !walletEl || !msgEl || !panel) return;
+    // v17.12: il riquadro Nodo Fondatore si vede solo con il conto c1 (fondatore) collegato; per tutti gli altri resta nascosto
+    strip.hidden = !isFounderWalletConnected();
 
     const hasConnected = typeof connectedAccount === "string" && /^0x[a-fA-F0-9]{40}$/.test(connectedAccount);
     if (!hasConnected) {
@@ -22240,6 +22306,126 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     var card = document.getElementById("paperTradingCard");
     if (card) setTimeout(function(){ try { card.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { card.scrollIntoView(); } }, 80);
   });
+})();
+</script>
+<script data-kfk-land="1" id="kfkBotRisScript">
+(function(){
+  var card = document.getElementById("botRisultati");
+  if (!card) return;
+  var SRC = "bot-risultati.json", SCHEMA = "kfk-bot-risultati-v1", REFRESH_MS = 60000;
+  var MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+  var $ = function(id){ return document.getElementById(id); };
+  var elStato = $("botRisStato"), elUpd = $("botRisUpd"), elKpi = $("botRisKpi"), elMsg = $("botRisMsg"), elList = $("botRisList"), elBtn = $("botRisAggiorna");
+  var vChiuse = $("botRisChiuse"), vVp = $("botRisVp"), vNetto = $("botRisNetto"), vAcc = $("botRisAccantonato");
+  var elMeta = $("botRisMeta"), capWrap = $("botRisCapWrap"), espWrap = $("botRisEspWrap"), coinWrap = $("botRisCoinWrap"), valWrap = $("botRisValuteWrap");
+  var vCapitale = $("botRisCapitale"), vEsposizione = $("botRisEsposizione"), vCoin = $("botRisCoin"), vValute = $("botRisValute");
+  var ultimoOk = null, ultimoFetch = 0, inCorso = false, timer = null;
+  function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
+  function dueCifre(n){ try { return n.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); } catch (e) { return n.toFixed(2).replace(".", ","); } }
+  function usd(v){ var n = num(v); return (n < 0 ? "-" : (n > 0 ? "+" : "")) + dueCifre(Math.abs(n)) + " $"; }
+  function val(v){ if (v === null || v === undefined || v === "" || typeof v === "boolean") return null; var n = Number(v); return isFinite(n) ? n : null; }
+  function usdc(v){ var n = val(v); if (n === null) return ""; try { return n.toLocaleString("it-IT", { maximumFractionDigits: 2 }) + " USDC"; } catch (e) { return n.toFixed(2).replace(".", ",") + " USDC"; } }
+  function etichette(v){ var out = [], i, t; if (!v || !v.length) return out; for (i = 0; i < v.length; i++) { t = String(v[i] === null || v[i] === undefined ? "" : v[i]).trim(); if (t && out.indexOf(t) < 0 && out.length < 16) out.push(t); } return out; }
+  function riempiEtichette(el, lista){ if (!el) return false; svuota(el); for (var i = 0; i < lista.length; i++) { var sp = document.createElement("span"); sp.className = "land-chip"; sp.textContent = lista[i]; el.appendChild(sp); } return lista.length > 0; }
+  function disegnaMeta(d){
+    // v17.12: capitale, esposizione, coin e valute sono facoltativi: se mancano si mostra solo quello che c'è
+    if (!elMeta) return;
+    var cap = usdc(d.capitaleUsd), esp = usdc(d.esposizioneApertaUsd);
+    var coin = etichette(d.coin), valute = etichette(d.valute);
+    if (capWrap && vCapitale) { vCapitale.textContent = cap; capWrap.hidden = cap === ""; }
+    if (espWrap && vEsposizione) { vEsposizione.textContent = esp; espWrap.hidden = esp === ""; }
+    if (coinWrap) coinWrap.hidden = !riempiEtichette(vCoin, coin);
+    if (valWrap) valWrap.hidden = !riempiEtichette(vValute, valute);
+    elMeta.hidden = !(cap !== "" || esp !== "" || coin.length || valute.length);
+  }
+  function cls(v){ var n = num(v); return n > 0 ? "pos" : (n < 0 ? "neg" : "neu"); }
+  function parti(v){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || "")); if (!m) return null; var p = { y: +m[1], mo: +m[2], d: +m[3] }; if (p.mo < 1 || p.mo > 12 || p.d < 1 || p.d > 31) return null; return p; }
+  function dataLunga(v){ var p = parti(v); return p ? (p.d + " " + MESI[p.mo - 1] + " " + p.y) : ""; }
+  function dataBreve(v){ var p = parti(v); return p ? (p.d + " " + MESI[p.mo - 1].slice(0, 3)) : String(v || "—"); }
+  function aggiornato(v){
+    var d = new Date(String(v || ""));
+    if (!v || isNaN(d.getTime())) return "";
+    try { return "aggiornato il " + new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(d) + " (ora italiana)"; }
+    catch (e) { return "aggiornato il " + d.toISOString().slice(0, 16).replace("T", " ") + " UTC"; }
+  }
+  function statoInfo(s){
+    if (s === "attivo") return { txt: "Attivo", cls: "st-on" };
+    if (s === "in-attesa") return { txt: "In attesa", cls: "st-wait" };
+    if (s === "spento") return { txt: "Spento", cls: "st-off" };
+    return { txt: "Dati non disponibili", cls: "st-off" };
+  }
+  function svuota(el){ while (el && el.firstChild) el.removeChild(el.firstChild); }
+  function riga(u){
+    var esito = String(u.esito || "").toLowerCase();
+    var gu = esito === "guadagno", pe = esito === "perdita";
+    var li = document.createElement("li"); li.className = "land-bot-op";
+    var a = document.createElement("span"); a.className = "land-bot-opd"; a.textContent = dataBreve(u.chiusa);
+    var b = document.createElement("span"); b.className = "land-bot-opp"; b.textContent = String(u.coppia || "—");
+    var c = document.createElement("span"); c.className = "land-bot-ope " + (gu ? "pos" : (pe ? "neg" : "neu")); c.textContent = gu ? "Guadagno" : (pe ? "Perdita" : "—");
+    var e = document.createElement("strong"); e.className = "land-bot-opn " + cls(u.nettoUsd); e.textContent = usd(u.nettoUsd);
+    li.appendChild(a); li.appendChild(b); li.appendChild(c); li.appendChild(e);
+    return li;
+  }
+  function disegna(d){
+    ultimoOk = d;
+    var op = d.operazioni || {}, st = d.stakeDalProfitto || {};
+    var chiuse = num(op.chiuse), vin = num(op.vincenti), per = num(op.perdenti), aperte = num(op.aperte), netto = num(op.risultatoNettoUsd), acc = num(st.accantonatoUsd);
+    var si = statoInfo(d.stato);
+    elStato.textContent = si.txt; elStato.className = "land-tag " + si.cls;
+    var upd = aggiornato(d.aggiornatoUtc);
+    elUpd.textContent = (upd || "ultimo aggiornamento non indicato") + (aperte > 0 ? " · ordini aperti: " + aperte : "");
+    vChiuse.textContent = String(chiuse);
+    vVp.innerHTML = '<span class="pos">' + vin + '</span> / <span class="neg">' + per + '</span>';
+    vNetto.textContent = usd(netto); vNetto.className = "land-bot-v " + cls(netto);
+    vAcc.textContent = usd(acc); vAcc.className = "land-bot-v " + cls(acc);
+    disegnaMeta(d);
+    elKpi.hidden = false;
+    var msg = "";
+    if (d.stato === "in-attesa") msg = "Il bot è acceso ma in attesa: nessun nuovo ordine finché non riparte.";
+    else if (d.stato === "spento") msg = "Il bot è spento: nessun nuovo ordine.";
+    if (chiuse <= 0) {
+      if (d.stato === "attivo") { var dal = dataLunga(d.attivoDal); msg = "Il bot è attivo" + (dal ? " dal " + dal : "") + ". Nessun ordine chiuso finora: aspetta il primo segnale."; }
+      else msg = (msg ? msg + " " : "") + "Nessun ordine chiuso finora.";
+    }
+    if (msg) { elMsg.textContent = msg; elMsg.hidden = false; } else { elMsg.textContent = ""; elMsg.hidden = true; }
+    svuota(elList);
+    var ult = (d.ultime && d.ultime.length) ? d.ultime.slice(0, 5) : [];
+    for (var i = 0; i < ult.length; i++) elList.appendChild(riga(ult[i] || {}));
+    elList.hidden = ult.length === 0;
+  }
+  function nonDisponibile(){
+    if (ultimoOk) {
+      var upd = aggiornato(ultimoOk.aggiornatoUtc);
+      elUpd.textContent = (upd || "ultimi dati letti") + " · aggiornamento non riuscito, riprovo tra poco";
+      return;
+    }
+    elStato.textContent = "Dati non disponibili"; elStato.className = "land-tag st-off";
+    elUpd.textContent = "";
+    if (elMeta) elMeta.hidden = true;
+    elKpi.hidden = true;
+    elList.hidden = true; svuota(elList);
+    elMsg.textContent = "Risultati non disponibili in questo momento.";
+    elMsg.hidden = false;
+  }
+  function carica(manuale){
+    if (inCorso) return;
+    inCorso = true;
+    if (manuale && elBtn) elBtn.disabled = true;
+    var fine = function(){ inCorso = false; ultimoFetch = Date.now(); if (manuale && elBtn) elBtn.disabled = false; };
+    try {
+      fetch(SRC + "?t=" + Date.now(), { cache: "no-store" }).then(function(r){
+        if (!r || !r.ok) throw new Error("http");
+        return r.json();
+      }).then(function(d){
+        if (!d || typeof d !== "object" || d.schema !== SCHEMA) throw new Error("formato");
+        disegna(d); fine();
+      })["catch"](function(){ nonDisponibile(); fine(); });
+    } catch (e) { nonDisponibile(); fine(); }
+  }
+  if (elBtn) elBtn.addEventListener("click", function(){ carica(true); });
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden && Date.now() - ultimoFetch > REFRESH_MS) carica(false); });
+  if (!timer) timer = setInterval(function(){ if (document.hidden) return; carica(false); }, REFRESH_MS);
+  carica(false);
 })();
 </script>
 </body>

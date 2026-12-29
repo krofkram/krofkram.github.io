@@ -1,0 +1,40 @@
+{
+  "schema": "kfk-bot-risultati-v1",
+  "aggiornatoUtc": "2026-12-29T17:23:36.369Z",
+  "stato": "attivo",
+  "attivoDal": "2026-12-29",
+  "capitaleUsd": 23.14,
+  "valute": [
+    "ETH-USDC",
+    "BTC-USDC",
+    "SOL-USDC",
+    "POL-USDC"
+  ],
+  "coin": [
+    "ETH",
+    "BTC",
+    "SOL",
+    "POL"
+  ],
+  "esposizioneApertaUsd": 0,
+  "operazioni": {
+    "chiuse": 0,
+    "vincenti": 0,
+    "perdenti": 0,
+    "aperte": 0,
+    "risultatoNettoUsd": 0
+  },
+  "ultime": [],
+  "stakeDalProfitto": {
+    "quotaPct": 10,
+    "tettoGiornoUsd": 5,
+    "accantonatoUsd": 0
+  },
+  "regole": {
+    "ordineMaxUsd": 10,
+    "stopLossPct": 1.5,
+    "takeProfitNettoPct": 3,
+    "leva": false
+  },
+  "nota": "Risultati reali del bot KFK su Coinbase. Il trading comporta rischi: nessun guadagno è garantito."
+}
